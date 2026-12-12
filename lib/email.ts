@@ -27,7 +27,7 @@ function replyToAddress(): string | undefined {
 
 function fromAddress(): string {
   const gmailUser = process.env.GMAIL_USER;
-  if (gmailUser && process.env.GMAIL_APP_PASSWORD) {
+  if (gmailUser && gmailAppPassword()) {
     return process.env.FROM_NAME
       ? `${process.env.FROM_NAME} <${gmailUser}>`
       : `AMSMA <${gmailUser}>`;
@@ -46,10 +46,20 @@ function getResend(): Resend | null {
   return _resend;
 }
 
+/**
+ * Google calls it an "App Password". The Railway service was configured with
+ * GMAIL_APP_PASS, the code originally read only GMAIL_APP_PASSWORD, and the
+ * mismatch left the transport unconfigured: every sign-in code was dropped
+ * with "NO PROVIDER configured". Accept both names.
+ */
+function gmailAppPassword(): string | undefined {
+  return process.env.GMAIL_APP_PASSWORD || process.env.GMAIL_APP_PASS;
+}
+
 let _gmail: Transporter | null = null;
 function getGmail(): Transporter | null {
   const user = process.env.GMAIL_USER;
-  const pass = process.env.GMAIL_APP_PASSWORD;
+  const pass = gmailAppPassword();
   if (!user || !pass) return null;
   if (!_gmail) {
     _gmail = nodemailer.createTransport({
@@ -72,7 +82,7 @@ export type EmailProvider = 'gmail' | 'resend' | 'none';
  * amsma.in has DNS. Resend takes over once the domain is live.
  */
 export function emailProvider(): EmailProvider {
-  if (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) return 'gmail';
+  if (process.env.GMAIL_USER && gmailAppPassword()) return 'gmail';
   if (process.env.RESEND_API_KEY) return 'resend';
   return 'none';
 }
@@ -206,7 +216,7 @@ async function send(
     console.warn(
       `[email] NO PROVIDER configured -> "${to}" - ${subject}
 ` +
-        '        Set GMAIL_USER + GMAIL_APP_PASSWORD, or RESEND_API_KEY.'
+        '        Set GMAIL_USER + GMAIL_APP_PASSWORD (or GMAIL_APP_PASS), or RESEND_API_KEY.'
     );
     return { skipped: true, reason: 'no-provider' as const };
   }
