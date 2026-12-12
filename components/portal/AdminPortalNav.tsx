@@ -1,11 +1,14 @@
 import Link from 'next/link';
 
-export function AdminPortalNav({ current }: { current: 'applications' | 'members' | 'resources' | 'forum' }) {
+export function AdminPortalNav({ current }: { current: 'applications' | 'members' | 'resources' | 'events' | 'blog' | 'forum' | 'access' }) {
   const links = [
     { href: '/portal/admin', label: 'Membership applications', key: 'applications' },
     { href: '/portal/admin/members', label: 'Approved members', key: 'members' },
-    { href: '/portal/admin/resources', label: 'Resource documents', key: 'resources' },
+    { href: '/portal/admin/resources', label: 'Resources', key: 'resources' },
+    { href: '/portal/admin/events', label: 'Events', key: 'events' },
+    { href: '/portal/admin/blog', label: 'Blog', key: 'blog' },
     { href: '/portal/admin/forum', label: 'Forum moderation', key: 'forum' },
+    { href: '/portal/admin/access', label: 'Admin access', key: 'access' },
   ] as const;
 
   return (

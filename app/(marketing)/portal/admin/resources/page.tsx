@@ -55,7 +55,9 @@ export default async function AdminResourcesPage() {
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-bold uppercase tracking-[.08em] text-[#96501f]">{item.category.replaceAll('_', ' ')}</p>
                         <h3 className="mt-1 font-bold text-[#273d33]">{item.title}</h3>
-                        <p className="mt-1 break-words text-xs text-stone-500">{item.file.filename} · {formatBytes(item.file.sizeBytes)}</p>
+                        <p className="mt-1 break-words text-xs text-stone-500">
+                          {item.file ? `${item.file.filename} · ${formatBytes(item.file.sizeBytes)}` : 'Linked video · no storage used'}
+                        </p>
                       </div>
                       <span className={item.isPublished ? 'rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800' : 'rounded-full bg-stone-200 px-3 py-1 text-xs font-bold text-stone-600'}>
                         {item.isPublished ? 'Public' : 'Hidden'}
@@ -63,7 +65,11 @@ export default async function AdminResourcesPage() {
                     </div>
                     {item.description && <p className="mt-3 text-sm leading-relaxed text-stone-600">{item.description}</p>}
                     <div className="mt-4">
-                      <a href={`/api/files/${item.file.id}`} target="_blank" rel="noopener noreferrer" className="text-[#96501f] hover:underline">Open PDF</a>
+                      {item.videoUrl ? (
+                        <a href={item.videoUrl} target="_blank" rel="noopener noreferrer" className="break-all text-[#96501f] hover:underline">Watch video ↗</a>
+                      ) : item.file ? (
+                        <a href={`/api/files/${item.file.id}`} target="_blank" rel="noopener noreferrer" className="text-[#96501f] hover:underline">Open PDF</a>
+                      ) : null}
                     </div>
                     <ResourceActions
                       id={item.id}

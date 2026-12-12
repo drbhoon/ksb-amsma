@@ -1,7 +1,7 @@
 /**
  * Membership categories & annual subscription fees.
  * Source: Schedule C, Rule 4.ii ("Admission Fee & Subscription")
- * of the Aggregate & M sand Manufacturers Association Rules & Regulations.
+ * of the Aggregate and M-Sand Manufacturers Association Rules & Regulations.
  *
  * ⚠ Do not modify fee amounts without a Managing Committee resolution
  *   passed by affirmative vote of two-thirds of its members.

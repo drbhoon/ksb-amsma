@@ -98,7 +98,7 @@ function wrap(bodyHtml: string, previewText = ''): string {
               <td style="vertical-align:middle;">
                 <div style="font-size:24px;font-weight:800;letter-spacing:0.04em;color:#273d33;">AMSMA</div>
                 <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:#6b7280;margin-top:3px;">
-                  Aggregate &amp; M-Sand<br>Manufacturers Association
+                  Aggregate and M-Sand<br>Manufacturers Association
                 </div>
               </td>
             </tr></table>
@@ -321,7 +321,7 @@ export async function sendContactMessage(params: {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#039;');
-  const destination = process.env.CONTACT_EMAIL || process.env.REPLY_TO || process.env.GMAIL_USER || 'info@amsma.in';
+  const destination = process.env.CONTACT_EMAIL || process.env.REPLY_TO || process.env.GMAIL_USER || 'amsma2026@gmail.com';
   const html = wrap(
     `<h2 style="font-size:22px;margin:0 0 16px;">New website enquiry</h2>
      <p><strong>Name:</strong> ${escape(params.name)}</p>
@@ -478,7 +478,7 @@ export async function sendRejectionNotification(params: {
   const html = wrap(
     `<h2 style="font-size:20px;margin:0 0 16px;">Regarding your membership application</h2>
      <p>Dear ${escapeHtml(params.contactName)},</p>
-     <p>Thank you for your interest in the Aggregate &amp; M sand Manufacturers Association.</p>
+     <p>Thank you for your interest in the Aggregate and M-Sand Manufacturers Association.</p>
      <p>After careful review, the Managing Committee has been unable to accept the
         membership application of <strong>${escapeHtml(params.organizationName)}</strong>
         (Application No. ${params.applicationNo}) at this time.</p>
@@ -504,7 +504,7 @@ export async function sendPaymentReceipt(params: {
     `<h2 style="font-size:20px;margin:0 0 16px;">Welcome to AMSMA — payment received</h2>
      <p>Dear ${escapeHtml(params.contactName)},</p>
      <p><strong>${escapeHtml(params.organizationName)}</strong> is now a member of the
-        Aggregate &amp; M sand Manufacturers Association.</p>
+        Aggregate and M-Sand Manufacturers Association.</p>
      <table style="width:100%;margin:20px 0;background:#faf9f6;border-radius:6px;padding:16px;">
        <tr><td style="padding:6px 12px;color:#6b7280;font-size:13px;">Member No.</td>
            <td style="padding:6px 12px;font-weight:600;">${params.memberNo}</td></tr>

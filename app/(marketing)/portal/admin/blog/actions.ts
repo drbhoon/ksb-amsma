@@ -1,0 +1,89 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { getCurrentPortalUser } from '@/lib/portal-auth';
+import { prisma } from '@/lib/db';
+
+export type BlogActionState = { error?: string; ok?: string };
+
+/**
+ * The blog is open to the whole Managing Committee, not just admins: a
+ * committee member writes and publishes their own posts. Admins can act on
+ * anyone's, so a post can be taken down when its author is unavailable.
+ */
+async function requireWriter() {
+  const user = await getCurrentPortalUser();
+  if (!user || user.isTest) throw new Error('Sign in to write a post.');
+  if (user.role !== 'ADMIN' && user.role !== 'COMMITTEE') throw new Error('Only committee members can write posts.');
+  return user;
+}
+
+/** A writer may act on their own post; an admin on any. */
+async function postIEditable(id: string) {
+  const user = await requireWriter();
+  const post = await prisma.blogPost.findUnique({
+    where: { id },
+    select: { id: true, authorUserId: true, isPublished: true, coverImageId: true },
+  });
+  if (!post) return null;
+  if (user.role !== 'ADMIN' && post.authorUserId !== user.id) {
+    throw new Error('You can only change your own posts.');
+  }
+  return post;
+}
+
+function slugify(title: string): string {
+  return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'post';
+}
+
+export async function createBlogPost(_previous: BlogActionState, formData: FormData): Promise<BlogActionState> {
+  const user = await requireWriter();
+
+  const title = String(formData.get('title') || '').trim();
+  const excerpt = String(formData.get('excerpt') || '').trim();
+  const body = String(formData.get('body') || '').trim();
+  const publishNow = formData.get('publish') === 'on';
+
+  if (title.length < 3) return { error: 'Enter a title with at least three characters.' };
+  if (body.length < 40) return { error: 'The post is too short to publish. Write at least a few sentences.' };
+  if (excerpt.length > 400) return { error: 'Keep the summary below 400 characters.' };
+  if (body.length > 40000) return { error: 'This post is very long. Keep it below 40,000 characters.' };
+
+  let slug = slugify(title);
+  if (await prisma.blogPost.findUnique({ where: { slug }, select: { id: true } })) {
+    slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
+  }
+
+  await prisma.blogPost.create({
+    data: {
+      slug,
+      title,
+      excerpt: excerpt || null,
+      body,
+      author: user.name,
+      authorUserId: user.id,
+      isPublished: publishNow,
+    },
+  });
+
+  revalidatePath('/blog');
+  revalidatePath('/portal/admin/blog');
+  return { ok: publishNow ? `“${title}” is now live on the Blog.` : `“${title}” is saved as a draft.` };
+}
+
+export async function toggleBlogPost(formData: FormData) {
+  const post = await postIEditable(String(formData.get('id') || ''));
+  if (!post) return;
+  await prisma.blogPost.update({ where: { id: post.id }, data: { isPublished: !post.isPublished } });
+  revalidatePath('/blog');
+  revalidatePath('/portal/admin/blog');
+}
+
+export async function deleteBlogPost(formData: FormData) {
+  const post = await postIEditable(String(formData.get('id') || ''));
+  if (!post) return;
+  await prisma.blogPost.delete({ where: { id: post.id } });
+  if (post.coverImageId) await prisma.storedFile.delete({ where: { id: post.coverImageId } }).catch(() => {});
+  revalidatePath('/blog');
+  revalidatePath('/portal/admin/blog');
+}

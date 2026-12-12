@@ -24,7 +24,7 @@ export function Header() {
           <img src="/assets/brand/AMSMA_QuarryStrata_Option3_Primary.svg" alt="" className="amsma-brand-symbol" width="96" height="91" />
           <span className="amsma-brand-lockup">
             <span className="amsma-brand-word">AMSMA</span>
-            <span className="amsma-brand-name">Aggregate &amp; M-Sand<br />Manufacturers Association</span>
+            <span className="amsma-brand-name">Aggregate and M-Sand<br />Manufacturers Association</span>
             <span className="amsma-brand-est">Est. 2026</span>
           </span>
         </Link>

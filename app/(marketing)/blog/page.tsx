@@ -4,7 +4,7 @@ import { prisma } from '@/lib/db';
 export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Blog',
-  description: 'Notes and announcements from the Aggregate & M sand Manufacturers Association.',
+  description: 'Notes and announcements from the Aggregate and M-Sand Manufacturers Association.',
 };
 
 export default async function BlogIndex() {

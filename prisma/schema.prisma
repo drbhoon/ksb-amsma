@@ -192,27 +192,28 @@ enum PortalRole {
 }
 
 model PortalUser {
-  id                String                  @id @default(cuid())
-  email             String                  @unique
-  name              String
-  passwordHash      String? // Legacy field; email code login does not use passwords
-  role              PortalRole
-  active            Boolean                 @default(true)
-  isTest            Boolean                 @default(false)
-  forumPostingSuspended Boolean            @default(false)
-  committeeMemberId String?                 @unique
-  committeeMember   CommitteeMember?        @relation(fields: [committeeMemberId], references: [id], onDelete: SetNull)
-  memberId          String?                 @unique
-  member            Member?                 @relation(fields: [memberId], references: [id], onDelete: SetNull)
-  sessions          PortalSession[]
-  loginChallenges   PortalLoginChallenge[]
-  adminDecisions    MembershipApplication[] @relation("AdminDecisions")
-  auditEvents       AuditEvent[]
-  forumTopics       ForumTopic[]
-  forumPosts        ForumPost[]
-  createdAt         DateTime                @default(now())
-  updatedAt         DateTime                @updatedAt
-  lastLoginAt       DateTime?
+  id                    String                  @id @default(cuid())
+  email                 String                  @unique
+  name                  String
+  passwordHash          String? // Legacy field; email code login does not use passwords
+  role                  PortalRole
+  active                Boolean                 @default(true)
+  isTest                Boolean                 @default(false)
+  forumPostingSuspended Boolean                 @default(false)
+  committeeMemberId     String?                 @unique
+  committeeMember       CommitteeMember?        @relation(fields: [committeeMemberId], references: [id], onDelete: SetNull)
+  memberId              String?                 @unique
+  member                Member?                 @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  sessions              PortalSession[]
+  loginChallenges       PortalLoginChallenge[]
+  adminDecisions        MembershipApplication[] @relation("AdminDecisions")
+  auditEvents           AuditEvent[]
+  forumTopics           ForumTopic[]
+  forumPosts            ForumPost[]
+  blogPosts             BlogPost[]              @relation("BlogAuthor")
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+  lastLoginAt           DateTime?
 
   @@index([role, active])
 }
@@ -289,8 +290,8 @@ model Member {
   expiresAt  DateTime // 12 months from admission
   status     MemberStatus @default(ACTIVE)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
   portalUser PortalUser?
 
   @@index([status])
@@ -306,19 +307,19 @@ enum ForumSpace {
 }
 
 model ForumTopic {
-  id         String      @id @default(cuid())
-  space      ForumSpace
-  isTest     Boolean     @default(false)
-  title      String      @db.VarChar(160)
-  authorId   String
-  author     PortalUser  @relation(fields: [authorId], references: [id], onDelete: Restrict)
-  posts      ForumPost[]
-  isClosed   Boolean     @default(false)
-  isHidden   Boolean     @default(false)
-  isDeleted  Boolean     @default(false)
-  isPinned   Boolean     @default(false)
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
+  id        String      @id @default(cuid())
+  space     ForumSpace
+  isTest    Boolean     @default(false)
+  title     String      @db.VarChar(160)
+  authorId  String
+  author    PortalUser  @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  posts     ForumPost[]
+  isClosed  Boolean     @default(false)
+  isHidden  Boolean     @default(false)
+  isDeleted Boolean     @default(false)
+  isPinned  Boolean     @default(false)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
 
   @@index([isTest, space, isHidden, updatedAt])
   @@index([authorId, createdAt])
@@ -348,6 +349,9 @@ model Event {
   id            String   @id @default(cuid())
   slug          String   @unique
   title         String
+  // summary is the one-or-two-line blurb on the listing; description is the
+  // full detail shown on the event itself.
+  summary       String?  @db.Text
   description   String   @db.Text
   location      String
   startDate     DateTime
@@ -400,6 +404,8 @@ model EventRegistration {
 
 enum PublicationCategory {
   ARTICLE
+  EBOOK
+  VIDEO
   REGULATION
   GOVT_LETTER
   CIRCULAR
@@ -413,8 +419,14 @@ model Publication {
   description String?             @db.Text
   category    PublicationCategory @default(OTHER)
 
-  fileId String
-  file   StoredFile @relation("PublicationFile", fields: [fileId], references: [id], onDelete: Restrict)
+  // A resource is EITHER an uploaded document OR a link to a hosted video.
+  // Video is deliberately not uploaded: a 50 MB file in Postgres is about ten
+  // times a typical PDF, and it would not stream - the whole file downloads
+  // before it plays. YouTube and Vimeo cost no storage and stream properly.
+  fileId String?
+  file   StoredFile? @relation("PublicationFile", fields: [fileId], references: [id], onDelete: Restrict)
+
+  videoUrl String?
 
   publishedAt   DateTime @default(now())
   isPublished   Boolean  @default(true)
@@ -438,6 +450,11 @@ model BlogPost {
   excerpt String? @db.Text
   body    String  @db.Text
   author  String?
+
+  // Committee members write posts themselves, so the author is a real portal
+  // identity. `author` above stays for the free-text byline on older posts.
+  authorUserId String?
+  authorUser   PortalUser? @relation("BlogAuthor", fields: [authorUserId], references: [id], onDelete: SetNull)
 
   coverImageId String?
   coverImage   StoredFile? @relation("BlogCover", fields: [coverImageId], references: [id])

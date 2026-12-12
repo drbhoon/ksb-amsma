@@ -18,7 +18,7 @@ const fraunces = Fraunces({
 
 export const metadata: Metadata = {
   title: {
-    default: 'AMSMA — Aggregate & M sand Manufacturers Association',
+    default: 'AMSMA — Aggregate and M-Sand Manufacturers Association',
     template: '%s · AMSMA',
   },
   description:

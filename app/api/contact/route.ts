@@ -22,12 +22,12 @@ export async function POST(request: Request) {
 
     const result = await sendContactMessage(parsed.data);
     if ('success' in result && result.success === false) {
-      return NextResponse.json({ error: 'The message could not be sent. Please email info@amsma.in.' }, { status: 502 });
+      return NextResponse.json({ error: 'The message could not be sent. Please email amsma2026@gmail.com.' }, { status: 502 });
     }
 
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error('[contact] submission failed', error);
-    return NextResponse.json({ error: 'The message could not be sent. Please email info@amsma.in.' }, { status: 500 });
+    return NextResponse.json({ error: 'The message could not be sent. Please email amsma2026@gmail.com.' }, { status: 500 });
   }
 }

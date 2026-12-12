@@ -50,7 +50,7 @@ export default async function EventsPage() {
                         <div>
                           <p className="ll-kicker">{formatRange(e.startDate, e.endDate)} · {e.location}</p>
                           <h2 className="ll-heading">{e.title}</h2>
-                          <p className="ll-prose">{e.description}</p>
+                          <p className="ll-prose">{e.summary ?? e.description}</p>
                         </div>
                         {e.attachment && (
                           <a className="ll-button ll-button-solid" href={`/api/files/${e.attachment.id}`}>
@@ -72,7 +72,7 @@ export default async function EventsPage() {
                         <div>
                           <p className="ll-kicker">{formatRange(e.startDate, e.endDate)} · {e.location}</p>
                           <h2 className="ll-heading">{e.title}</h2>
-                          <p className="ll-prose">{e.description}</p>
+                          <p className="ll-prose">{e.summary ?? e.description}</p>
                         </div>
                         {e.attachment && (
                           <a className="ll-button" href={`/api/files/${e.attachment.id}`}>Details</a>

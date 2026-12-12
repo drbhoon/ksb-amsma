@@ -8,6 +8,8 @@ export const metadata = {
 };
 
 const CATEGORY_LABELS: Record<string, string> = {
+  EBOOK: 'E-book',
+  VIDEO: 'Video',
   ARTICLE: 'Article',
   REGULATION: 'Regulation',
   GOVT_LETTER: 'Government letter',
@@ -18,7 +20,12 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 export default async function ResourcesPage() {
   const items = await prisma.publication.findMany({
-    where: { isPublished: true, file: { mimeType: 'application/pdf' } },
+    // A video resource has no stored file, so filtering on the file relation
+    // alone would hide every one of them.
+    where: {
+      isPublished: true,
+      OR: [{ file: { mimeType: 'application/pdf' } }, { videoUrl: { not: null } }],
+    },
     orderBy: { publishedAt: 'desc' },
     include: { file: { select: { id: true, sizeBytes: true } } },
   });
@@ -57,20 +64,26 @@ export default async function ResourcesPage() {
                       })}
                     </p>
                     <h2 className="ll-heading">
-                      <a href={`/api/files/${item.file.id}`} target="_blank" rel="noopener noreferrer">
+                      <a href={item.videoUrl ?? `/api/files/${item.file?.id}`} target="_blank" rel="noopener noreferrer">
                         {item.title}
                       </a>
                     </h2>
                     {item.description && <p className="ll-prose">{item.description}</p>}
                   </div>
-                  <a
-                    className="ll-button ll-button-solid"
-                    href={`/api/files/${item.file.id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Open PDF · {formatBytes(item.file.sizeBytes)}
-                  </a>
+                  {item.videoUrl ? (
+                    <a className="ll-button ll-button-solid" href={item.videoUrl} target="_blank" rel="noopener noreferrer">
+                      Watch video ↗
+                    </a>
+                  ) : item.file ? (
+                    <a
+                      className="ll-button ll-button-solid"
+                      href={`/api/files/${item.file.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Open PDF · {formatBytes(item.file.sizeBytes)}
+                    </a>
+                  ) : null}
                 </li>
               ))}
             </ul>

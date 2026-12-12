@@ -131,3 +131,15 @@ details.group[open] .ll-details-body { opacity:1; transform:translateY(0); }
   .ll-doc { padding:1.15rem; }
   .ll-doc .ll-button { width:100%; text-align:center; }
 }
+
+/* ---- Registration certificate (About) ---- */
+.ll-reg-facts { display:grid; gap:.85rem; margin:1.5rem 0 0; }
+.ll-reg-facts > div { display:grid; gap:.15rem; padding-bottom:.85rem; border-bottom:1px solid rgba(30,43,35,.14); }
+.ll-reg-facts dt { color:var(--amsma-clay-deep); font:700 .72rem/1.4 var(--font-inter),Inter,system-ui,sans-serif; letter-spacing:.13em; text-transform:uppercase; }
+.ll-reg-facts dd { margin:0; font-weight:600; }
+
+.ll-certificate { margin:2rem 0 0; }
+.ll-certificate a { display:block; border:1px solid rgba(30,43,35,.18); background:var(--amsma-chalk); padding:.75rem; transition:border-color .25s ease, box-shadow .25s ease; }
+.ll-certificate a:hover { border-color:var(--amsma-sand); box-shadow:0 .8rem 1.8rem rgba(24,37,29,.1); }
+.ll-certificate img { display:block; width:100%; height:auto; }
+.ll-certificate figcaption { margin-top:.7rem; color:var(--amsma-clay-deep); font:700 .72rem/1.5 var(--font-inter),Inter,system-ui,sans-serif; letter-spacing:.1em; text-transform:uppercase; }

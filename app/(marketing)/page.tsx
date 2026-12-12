@@ -8,7 +8,7 @@ export default function HomePage() {
         <HeroVideo />
         <div className="ll-hero-scrim" />
         <div className="ll-hero-inner">
-          <p className="ll-eyebrow">Aggregate &amp; M sand Manufacturers Association</p>
+          <p className="ll-eyebrow">Aggregate and M-Sand Manufacturers Association</p>
           <h1 id="home-title" className="ll-title ll-hero-title"><span>Responsible quarrying.</span><span>Built on knowledge, practice and stewardship.</span></h1>
           <p className="ll-lede">Planning, technical knowledge and responsible practice guide how AMSMA supports India&apos;s aggregate and M sand sector.</p>
           <div className="ll-button-row"><Link className="ll-button ll-button-solid" href="/membership">Membership</Link><a className="ll-button ll-button-ghost" href="#priorities">Explore our work</a></div>

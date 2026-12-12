@@ -385,7 +385,7 @@ export function MembershipApplicationForm({ initialTier = '' }: { initialTier?: 
           />
           <span className="text-sm text-stone-700">
             I certify that the information provided is accurate. I have read and agree to abide by the
-            Memorandum of Association and Rules &amp; Regulations of the Aggregate &amp; M sand Manufacturers Association.
+            Memorandum of Association and Rules &amp; Regulations of the Aggregate and M-Sand Manufacturers Association.
             I understand that admission requires approval under the Managing Committee&apos;s current quorum policy, and that
             payment of the annual subscription is required only after approval.
           </span>
