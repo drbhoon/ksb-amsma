@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ContactForm } from '@/components/forms/ContactForm';
 
-export const metadata = { title: 'Contact AMSMA', description: 'Contact the AMSMA secretariat in Thane, Maharashtra.' };
+export const metadata = { title: 'Contact AMSMA', description: 'Contact the AMSMA secretariat in Mumbai, Maharashtra.' };
 
 export default function ContactPage() {
   return <>
@@ -12,7 +12,7 @@ export default function ContactPage() {
         <p className="mt-4 max-w-xl">Messages are reviewed on working days. The Secretariat aims to reply within two working days.</p>
         <div className="ll-contact-stack">
           <article className="ll-contact-card"><span className="ll-label">Email</span><a className="text-xl" href="mailto:info@amsma.in">info@amsma.in</a></article>
-          <article className="ll-contact-card"><span className="ll-label">Address</span><p>2C 183, Kalpataru Hills Ph2<br />Pokhran Road No 3<br />Thane 400610, Maharashtra, India</p><a className="mt-4 inline-flex font-semibold underline underline-offset-4" href="https://www.google.com/maps/search/?api=1&query=2C+183+Kalpataru+Hills+Ph2+Pokhran+Road+No+3+Thane+400610" target="_blank" rel="noreferrer">Open in Google Maps ↗</a></article>
+          <article className="ll-contact-card"><span className="ll-label">Address</span><p>Flat No. 1609, Panchmukhi SRA CHS<br />Mumbai 400 078, Maharashtra, India</p><a className="mt-4 inline-flex font-semibold underline underline-offset-4" href="https://www.google.com/maps/search/?api=1&query=Panchmukhi+SRA+CHS+Mumbai+400078" target="_blank" rel="noreferrer">Open in Google Maps ↗</a></article>
         </div>
         <p className="mt-6 max-w-xl">For membership applications, review the categories and process on the <Link href="/membership">Membership page</Link> before you write to us.</p>
       </div>
