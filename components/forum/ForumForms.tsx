@@ -2,6 +2,7 @@
 
 import { useFormState, useFormStatus } from 'react-dom';
 import { createForumReply, createForumTopic } from '@/app/(marketing)/forum/actions';
+import { useKeepTyping } from '@/components/useKeepTyping';
 
 function Submit({ label }: { label: string }) {
   const { pending } = useFormStatus();
@@ -10,8 +11,9 @@ function Submit({ label }: { label: string }) {
 
 export function NewTopicForm({ space, isPublic, held }: { space: 'public' | 'members' | 'committee'; isPublic: boolean; held: boolean }) {
   const [state, action] = useFormState(createForumTopic, {});
+  const formRef = useKeepTyping(state);
   return (
-    <form action={action} className="membership-card grid gap-5 p-6 sm:p-8">
+    <form ref={formRef} action={action} className="membership-card grid gap-5 p-6 sm:p-8">
       <input type="hidden" name="space" value={space} />
       {state.error && <p role="alert" className="border border-red-300 bg-red-50 p-3 text-sm text-red-800">{state.error}</p>}
       <label className="grid gap-2 text-sm font-bold text-[#273d33]">
@@ -35,8 +37,9 @@ export function NewTopicForm({ space, isPublic, held }: { space: 'public' | 'mem
 
 export function ReplyForm({ topicId, held = false }: { topicId: string; held?: boolean }) {
   const [state, action] = useFormState(createForumReply, {});
+  const formRef = useKeepTyping(state);
   return (
-    <form action={action} className="membership-card mt-8 grid gap-4 p-6 sm:p-8">
+    <form ref={formRef} action={action} className="membership-card mt-8 grid gap-4 p-6 sm:p-8">
       <h2 className="text-xl font-bold text-[#273d33]">Reply to this discussion</h2>
       <input type="hidden" name="topicId" value={topicId} />
       {state.error && <p role="alert" className="border border-red-300 bg-red-50 p-3 text-sm text-red-800">{state.error}</p>}

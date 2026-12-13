@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { updateCommitteeMember, type CommitteeFormState } from '@/app/(portal)/portal/admin/committee/actions';
+import { useKeepTyping } from '@/components/useKeepTyping';
 
 type Member = {
   id: string;
@@ -26,6 +27,7 @@ function SaveButton() {
 
 export function CommitteeMemberForm({ member, roles }: { member: Member; roles: { value: string; label: string }[] }) {
   const [state, action] = useFormState<CommitteeFormState, FormData>(updateCommitteeMember, {});
+  const formRef = useKeepTyping(state);
 
   // Clear only the file input after a successful save: the text fields hold
   // the saved values and should stay, but leaving a chosen file in place
@@ -43,7 +45,7 @@ export function CommitteeMemberForm({ member, roles }: { member: Member; roles: 
   const inputClass = 'w-full border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c9ad84]';
 
   return (
-    <form action={action} className="membership-card p-5">
+    <form ref={formRef} action={action} className="membership-card p-5">
       <input type="hidden" name="id" value={member.id} />
 
       <div className="flex flex-wrap items-start gap-5">

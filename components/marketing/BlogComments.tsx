@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { createBlogComment } from '@/app/(marketing)/blog/comments-actions';
+import { useKeepTyping } from '@/components/useKeepTyping';
 
 function Submit({ held }: { held: boolean }) {
   const { pending } = useFormStatus();
@@ -19,6 +20,7 @@ function Submit({ held }: { held: boolean }) {
  */
 export function BlogCommentForm({ slug, held }: { slug: string; held: boolean }) {
   const [state, action] = useFormState(createBlogComment, {});
+  const formRef = useKeepTyping(state);
   const [formKey, setFormKey] = useState(0);
   const handled = useRef<unknown>(null);
   useEffect(() => {
@@ -26,7 +28,7 @@ export function BlogCommentForm({ slug, held }: { slug: string; held: boolean })
   }, [state]);
 
   return (
-    <form key={formKey} action={action} className="membership-card mt-6 grid gap-4 p-5 sm:p-7">
+    <form key={formKey} ref={formRef} action={action} className="membership-card mt-6 grid gap-4 p-5 sm:p-7">
       <input type="hidden" name="slug" value={slug} />
       <label className="grid gap-2 text-sm font-bold text-[#273d33]" htmlFor="comment-body">
         Leave a comment

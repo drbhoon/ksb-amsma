@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { CountedInput, CountedTextarea } from './fields';
+import { useKeepTyping } from '@/components/useKeepTyping';
 
 export type UploadState = { error?: string; ok?: string };
 export type UploadAction = (previous: UploadState, formData: FormData) => Promise<UploadState>;
@@ -58,12 +59,13 @@ export function DocumentUploadForm({
   notice?: string;
 }) {
   const [state, formAction] = useFormState(action, {});
+  const formRef = useKeepTyping(state);
   const formKey = useResetOnSuccess(state);
   const [category, setCategory] = useState(categories[0]?.value ?? 'OTHER');
   const isVideo = category === videoValue;
 
   return (
-    <form key={formKey} action={formAction} className="membership-card grid gap-5 p-5 sm:p-7">
+    <form key={formKey} ref={formRef} action={formAction} className="membership-card grid gap-5 p-5 sm:p-7">
       <div>
         <p className="membership-kicker !text-[#96501f]">{kicker}</p>
         <h2 className="mt-2 text-2xl font-bold text-[#273d33]">{heading}</h2>

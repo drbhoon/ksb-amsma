@@ -2,6 +2,7 @@
 
 import { useFormState, useFormStatus } from 'react-dom';
 import { setAdminRole } from '@/app/(portal)/portal/admin/access/actions';
+import { useKeepTyping } from '@/components/useKeepTyping';
 
 function Button({ label }: { label: string }) {
   const { pending } = useFormStatus();
@@ -18,6 +19,7 @@ export function AccessControls({
   people: Array<{ id: string; name: string; email: string; role: string; isCommittee: boolean }>;
 }) {
   const [state, action] = useFormState(setAdminRole, {});
+  const formRef = useKeepTyping(state);
 
   return (
     <div className="grid gap-4">
@@ -38,7 +40,7 @@ export function AccessControls({
             : 'rounded-full bg-stone-200 px-3 py-1 text-xs font-bold text-stone-700'}>
             {person.role === 'ADMIN' ? 'Admin' : 'Committee'}
           </span>
-          <form action={action}>
+          <form ref={formRef} action={action}>
             <input type="hidden" name="userId" value={person.id} />
             <input type="hidden" name="role" value={person.role === 'ADMIN' ? 'COMMITTEE' : 'ADMIN'} />
             <Button label={person.role === 'ADMIN' ? 'Remove admin rights' : 'Make admin'} />

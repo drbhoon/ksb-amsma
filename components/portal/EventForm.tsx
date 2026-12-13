@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { createEvent } from '@/app/(portal)/portal/admin/events/actions';
 import { CountedInput, CountedTextarea } from './fields';
+import { useKeepTyping } from '@/components/useKeepTyping';
 
 function SaveButton({ held }: { held: boolean }) {
   const { pending } = useFormStatus();
@@ -37,12 +38,13 @@ function useResetOnSuccess(state: { ok?: string }) {
 
 export function EventForm({ held = false }: { held?: boolean } = {}) {
   const [state, action] = useFormState(createEvent, {});
+  const formRef = useKeepTyping(state);
   const formKey = useResetOnSuccess(state);
   const field = 'border border-stone-300 bg-white px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#c9ad84]';
   const label = 'text-sm font-bold text-[#273d33]';
 
   return (
-    <form key={formKey} action={action} className="membership-card grid gap-5 p-5 sm:p-7">
+    <form key={formKey} ref={formRef} action={action} className="membership-card grid gap-5 p-5 sm:p-7">
       <div>
         <p className="membership-kicker !text-[#96501f]">New event</p>
         <h2 className="mt-2 text-2xl font-bold text-[#273d33]">Announce a meet</h2>

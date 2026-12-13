@@ -300,3 +300,40 @@ an hour to show.
 or removing them is a governance act under the Memorandum, not a web edit, so
 sign-in addresses and who may vote on applications stay in
 `config/committee-members.ts` and need a developer.
+
+## 10. A defect found after Stage 5, and how it was missed
+
+**Forms threw away what people typed.** On any validation error — a title too
+short, a missing file, an address already registered — React 19 cleared the
+whole form. Somebody who had written a considered forum post and mistyped the
+title lost the post. This was live on www.amsma.in through Stages 2, 3 and 4
+and affected all eight forms on the site.
+
+React 19 resets an uncontrolled `<form action={…}>` once the action returns.
+That is wanted after a successful save, because it stops a second click
+sending the same thing twice. After an error it is simply destructive. The
+values are now snapshotted as the form is submitted and written back if the
+answer was an error (`components/useKeepTyping.ts`); on success the form is
+still cleared, so the duplicate-submission guard is unchanged.
+
+**Why it was missed, which matters more than the bug.** `package.json` and
+the lockfile pin Next 16.3.5 and React 19.3.0, which is what Railway builds
+and runs. The local `node_modules` had Next 14.2.35 and React 18.3.1 — an
+install predating the version bump. Every local check of Stages 3, 4 and 5
+ran on React 18, where forms do not reset, so the fault could not appear.
+The `Failed to patch lockfile` warning printed by every build was exactly
+this signal and was read as noise.
+
+Two further things came out of running the real versions:
+
+- `revalidateTag` takes two arguments in Next 16, so Stage 5 **would have
+  failed the Railway build**. `updateTag` is used instead, which is also the
+  correct call here: `revalidateTag` can serve the old value once more, so an
+  admin could save a name and still be shown the one they had just changed.
+- The dev server was not hydrating locally, so forms fell back to a native
+  POST. Form behaviour must be checked against `next build` + `next start`,
+  not the dev server.
+
+**The rule this leaves behind: run `npm ci` before testing, and check the
+versions actually loaded.** A warning from the build about the lockfile means
+the local tree does not match what production will run.

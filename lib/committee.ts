@@ -1,4 +1,4 @@
-import { unstable_cache, revalidateTag } from 'next/cache';
+import { unstable_cache, updateTag } from 'next/cache';
 import { prisma } from '@/lib/db';
 import type { CommitteeRole } from '@prisma/client';
 
@@ -75,9 +75,17 @@ export const listPublicCommittee = unstable_cache(
   { tags: [COMMITTEE_CACHE_TAG], revalidate: 3600 }
 );
 
-/** Called after an edit, so the public page shows it immediately. */
+/**
+ * Called from the admin's save, so the public page shows the edit immediately.
+ *
+ * updateTag, not revalidateTag: in Next 16 revalidateTag marks the entry stale
+ * and lets the old value be served once more while it refreshes, so an admin
+ * could save, open the page and still see the name they had just changed.
+ * updateTag expires it there and then, which is what read-your-own-writes
+ * needs. It may only be called from a Server Action, which is where this runs.
+ */
 export function refreshCommitteeRegister() {
-  revalidateTag(COMMITTEE_CACHE_TAG);
+  updateTag(COMMITTEE_CACHE_TAG);
 }
 
 /** The whole register, shown to an admin - hidden people included. */

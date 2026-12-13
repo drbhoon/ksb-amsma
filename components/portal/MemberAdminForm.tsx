@@ -2,11 +2,13 @@
 
 import { useFormState, useFormStatus } from 'react-dom';
 import { addMember } from '@/app/(portal)/portal/admin/members/actions';
+import { useKeepTyping } from '@/components/useKeepTyping';
 
 function SubmitButton() { const { pending } = useFormStatus(); return <button type="submit" disabled={pending} className="btn-primary disabled:opacity-50">{pending ? 'Adding…' : 'Add approved member'}</button>; }
 
 export function MemberAdminForm() {
   const [state, action] = useFormState(addMember, {});
+  const formRef = useKeepTyping(state);
   const today = new Date(); const nextYear = new Date(today); nextYear.setFullYear(nextYear.getFullYear() + 1);
   const dateValue = (date: Date) => date.toISOString().slice(0, 10);
   const inputClass = 'border border-stone-300 bg-white px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#c9ad84]';
@@ -15,7 +17,7 @@ export function MemberAdminForm() {
   // This used to be a collapsed <details>. A control that is present but
   // hidden reads as a missing feature, so it is simply open.
   return <section className="membership-card mt-6 p-5 sm:p-7"><h3 className="text-lg font-bold text-[#273d33]">Add an approved member</h3>
-    <form action={action} className="mt-6 grid gap-5 md:grid-cols-2">
+    <form ref={formRef} action={action} className="mt-6 grid gap-5 md:grid-cols-2">
       {state.error && <div role="alert" className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800 md:col-span-2">
         <p className="font-bold">{state.error}</p>
         {Object.keys(errors).length > 0 && <ul className="mt-2 list-disc space-y-1 pl-5">{Object.entries(errors).map(([field, message]) => <li key={field}>{message}</li>)}</ul>}
