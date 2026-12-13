@@ -120,7 +120,9 @@ export async function createForumLoginChallenge(emailValue: string, nextValue: s
   if (user.role === 'VISITOR') return createChallengeForUser(user, '/account');
   if (!['ADMIN', 'COMMITTEE', 'MEMBER'].includes(user.role)) return null;
   const next = safePortalReturnPath(nextValue);
-  return createChallengeForUser(user, next.startsWith('/forum') ? next : '/forum');
+  // The member door also leads to the dashboard and the library.
+  const permitted = next.startsWith('/forum') || next === '/account' || next === '/resources';
+  return createChallengeForUser(user, permitted ? next : '/account');
 }
 
 /** Used straight after registering, and by a visitor signing in again. */

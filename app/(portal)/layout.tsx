@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { PortalRole } from '@prisma/client';
 import { getCurrentPortalUser } from '@/lib/portal-auth';
+import { getResourceAccess } from '@/lib/member-access';
 import { LogoutButton } from '@/components/portal/LogoutButton';
 import { PortalSidebar, type SidebarGroup } from '@/components/portal/PortalSidebar';
 
@@ -13,7 +14,7 @@ import { PortalSidebar, type SidebarGroup } from '@/components/portal/PortalSide
  * Here there is exactly one way out — "Back to public site" — and the left
  * sidebar lists only the sections this role may open.
  */
-function groupsFor(role: PortalRole): SidebarGroup[] {
+function groupsFor(role: PortalRole, libraryOpen = true): SidebarGroup[] {
   if (role === 'ADMIN') {
     return [
       {
@@ -85,12 +86,26 @@ function groupsFor(role: PortalRole): SidebarGroup[] {
     ];
   }
 
+  // MEMBER. A lapsed or suspended membership is not offered the library and
+  // the members' forum: the dashboard already says they are closed, and a
+  // sidebar that still linked to them would be contradicting it.
   return [
     {
-      heading: 'Members’ area',
+      heading: 'My membership',
       items: [
-        { href: '/forum', label: 'Forum', external: true },
-        { href: '/resources', label: 'Resources', external: true },
+        { href: '/account', label: 'My membership' },
+      ],
+    },
+    {
+      heading: libraryOpen ? 'Members’ area' : 'Browse',
+      items: [
+        ...(libraryOpen
+          ? [
+              { href: '/resources', label: 'Resources', external: true },
+              { href: '/forum', label: 'Forum', external: true },
+            ]
+          : []),
+        { href: '/events', label: 'Events', external: true },
       ],
     },
   ];
@@ -108,6 +123,8 @@ export default async function PortalLayout({ children }: { children: React.React
 
   // Not signed in: render the page alone and let it redirect to its own login.
   if (!user) return <>{children}</>;
+
+  const libraryOpen = user.role !== 'MEMBER' || Boolean(await getResourceAccess());
 
   return (
     <div className="amsma-portal">
@@ -128,7 +145,7 @@ export default async function PortalLayout({ children }: { children: React.React
 
       <div className="amsma-portal-body">
         <aside className="amsma-portal-aside">
-          <PortalSidebar groups={groupsFor(user.role)} />
+          <PortalSidebar groups={groupsFor(user.role, libraryOpen)} />
         </aside>
         <main className="amsma-portal-main">{children}</main>
       </div>

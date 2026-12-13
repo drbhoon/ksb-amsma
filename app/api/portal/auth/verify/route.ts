@@ -16,7 +16,9 @@ function destination(role: PortalRole, returnPath: string, isTest: boolean): str
   // A visitor has registered, not joined: the forum and the members' area are
   // not open to them, so they land on their own details page.
   if (role === 'VISITOR') return '/account';
-  if (role === 'MEMBER') return returnPath.startsWith('/forum') ? returnPath : '/forum';
+  // A member who came from the forum goes back to it; otherwise they land
+  // on their own dashboard, which did not exist before.
+  if (role === 'MEMBER') return returnPath.startsWith('/forum') || returnPath === '/resources' || returnPath === '/account' ? returnPath : '/account';
   if (returnPath && returnPath !== '/portal') return returnPath;
   return role === 'ADMIN' ? '/portal/admin' : '/portal';
 }

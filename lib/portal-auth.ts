@@ -106,3 +106,19 @@ export function safePortalReturnPath(value: string | null | undefined): string {
   if (!value || !value.startsWith('/') || value.startsWith('//')) return '/portal';
   return value;
 }
+
+/**
+ * Where a signed-in person belongs.
+ *
+ * Four login pages and the verify route each carried their own copy of this
+ * expression, so every change to it had to be made five times. One place now.
+ */
+export function portalHome(user: { role: string; isTest: boolean }): string {
+  if (user.isTest) return '/portal/test';
+  switch (user.role) {
+    case 'ADMIN': return '/portal/admin';
+    case 'MEMBER': return '/account';
+    case 'VISITOR': return '/account';
+    default: return '/portal';
+  }
+}

@@ -10,7 +10,15 @@ export const metadata = { title: 'Forum Login', robots: { index: false, follow: 
 export default async function ForumLoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const query = await searchParams;
   const nextPath = safePortalReturnPath(query.next);
-  const destination = nextPath.startsWith('/forum') && nextPath !== '/forum/login' ? nextPath : '/forum';
+  // This door now serves members, registered visitors and the Resources
+  // library, not only the forum, so it must honour where the person was
+  // actually going. It used to force every sign-in to /forum, which sent a
+  // member who had asked for their own dashboard to the wrong place.
+  const allowed = ['/account', '/resources'];
+  const destination =
+    (nextPath.startsWith('/forum') && nextPath !== '/forum/login') || allowed.includes(nextPath)
+      ? nextPath
+      : '/forum';
   if (await getForumAccess()) redirect(destination);
 
   return (

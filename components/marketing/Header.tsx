@@ -8,7 +8,8 @@ const NAV_LINKS = [
   { href: '/about', label: 'About' },
   { href: '/#responsible-extraction', label: 'Our Work' },
   { href: '/committee', label: 'Committee' },
-  { href: '/resources', label: 'Resources' },
+  // Resources left the public navigation when the library became a
+  // membership benefit. Members reach it from their own area.
   { href: '/forum', label: 'Forum' },
   { href: '/events', label: 'Events' },
   { href: '/blog', label: 'Blog' },

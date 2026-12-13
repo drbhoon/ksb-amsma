@@ -21,7 +21,7 @@ export default async function CommitteePortalPage() {
   if (!user) redirect('/portal/committee/login?next=/portal');
   if (user.isTest) redirect('/portal/test');
   if (user.role === 'ADMIN') redirect('/portal/admin');
-  if (user.role === 'MEMBER') redirect('/forum');
+  if (user.role === 'MEMBER' || user.role === 'VISITOR') redirect('/account');
   if (!user.committeeMemberId) {
     return <div className="amsma-portal-page"><p>This account is not linked to a committee member. Ask the Secretariat to link it.</p></div>;
   }

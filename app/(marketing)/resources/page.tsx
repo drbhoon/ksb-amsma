@@ -1,10 +1,13 @@
+import Link from 'next/link';
 import { prisma } from '@/lib/db';
 import { formatBytes } from '@/lib/uploads';
+import { getResourceAccess } from '@/lib/member-access';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Resources',
-  description: 'Public documents, regulations, circulars and technical resources from AMSMA.',
+  description: 'The AMSMA document library — publications, regulations, circulars and technical guidance for members.',
+  robots: { index: false, follow: false },
 };
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -18,7 +21,54 @@ const CATEGORY_LABELS: Record<string, string> = {
   OTHER: 'Document',
 };
 
+/**
+ * The library is a membership benefit, so this page is a door for everyone
+ * else rather than a locked gate: it says plainly what is inside, who may
+ * open it, and offers both ways forward - sign in, or apply.
+ */
+function LockedLibrary({ signedIn }: { signedIn: boolean }) {
+  return (
+    <>
+      <header className="ll-page-hero">
+        <div className="ll-page-hero-inner">
+          <p className="ll-eyebrow">Members’ library</p>
+          <h1 className="ll-title">Resources.</h1>
+          <p className="ll-lede">
+            Publications, industry guidance, government letters, regulations and circulars,
+            collected for AMSMA members.
+          </p>
+        </div>
+      </header>
+
+      <section className="ll-section ll-alt">
+        <div className="ll-section-inner">
+          <div className="membership-card max-w-3xl p-7 sm:p-9">
+            <p className="ll-kicker">Members only</p>
+            <h2 className="ll-heading mt-2">This library is for AMSMA members.</h2>
+            <p className="ll-prose mt-3">
+              {signedIn
+                ? 'Your account does not carry a current membership. The library opens to members whose subscription is active; if you believe this is wrong, write to the Secretariat.'
+                : 'Members and Managing Committee members sign in with their email address — a six-digit code, no password.'}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              {!signedIn && <Link className="ll-button ll-button-solid" href="/forum/login?next=/resources">Sign in</Link>}
+              <Link className="ll-button" href="/membership">Become a member</Link>
+              <a className="ll-button" href="mailto:info@amsma.in">Write to the Secretariat</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
 export default async function ResourcesPage() {
+  const access = await getResourceAccess();
+  if (!access) {
+    const { getCurrentPortalUser } = await import('@/lib/portal-auth');
+    return <LockedLibrary signedIn={Boolean(await getCurrentPortalUser())} />;
+  }
+
   const items = await prisma.publication.findMany({
     // A video resource has no stored file, so filtering on the file relation
     // alone would hide every one of them.
@@ -34,10 +84,21 @@ export default async function ResourcesPage() {
     <>
       <header className="ll-page-hero">
         <div className="ll-page-hero-inner">
-          <p className="ll-eyebrow">Knowledge library</p>
+          <p className="ll-eyebrow">Members’ library</p>
           <h1 className="ll-title">Resources.</h1>
           <p className="ll-lede">
-            Access AMSMA publications, industry guidance, government letters, regulations and circulars.
+            AMSMA publications, industry guidance, government letters, regulations and circulars.
+            This library is open to you as {access.member ? `a member — ${access.member.organizationName}` : 'an office bearer of the Association'}.
+          </p>
+          {/* This page uses the public shell, so the member's own sidebar is
+              not here. Without this they would have to go round by the header. */}
+          <p className="mt-5">
+            <Link
+              href={access.member ? '/account' : access.user?.role === 'ADMIN' ? '/portal/admin' : '/portal'}
+              className="text-sm font-bold text-[#96501f] hover:underline"
+            >
+              ← Back to my area
+            </Link>
           </p>
         </div>
       </header>

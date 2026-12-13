@@ -2,13 +2,13 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Header } from '@/components/marketing/Header';
 import { Footer } from '@/components/marketing/Footer';
-import { getCurrentPortalUser } from '@/lib/portal-auth';
+import { getCurrentPortalUser, portalHome } from '@/lib/portal-auth';
 
 export const metadata = { title: 'Portal Login' };
 
 export default async function PortalLoginPage() {
   const user = await getCurrentPortalUser();
-  if (user) redirect(user.isTest ? '/portal/test' : user.role === 'ADMIN' ? '/portal/admin' : user.role === 'MEMBER' ? '/forum' : '/portal');
+  if (user) redirect(portalHome(user));
   return (
     <><Header /><main className="membership-surface min-h-[70vh] py-14 md:py-20">
       <div className="container-x max-w-3xl">
