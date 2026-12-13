@@ -138,7 +138,7 @@ do it in stages, each one testable:
 | 1 | **Done, live.** Signed-in shell + left sidebar + sign-in links + member door. Fixes the navigation trap. |
 | 2 | **Done, live.** Member dashboard; Resources becomes members-only. |
 | 3 | **Done.** Approvals queue; member and committee submission forms for resources, events and blog; plus the public **Awards** section (added 13 Dec at your request). |
-| 4 | Public forum space; blog comments. (Registered visitor accounts were brought forward and are already live.) |
+| 4 | **Done.** Public forum space; blog comments. (Registered visitor accounts were brought forward and are already live.) |
 | 5 | Committee page from the database; the three small corrections in §4.4. |
 
 Stage 1 alone removes the problem that has been costing you time.
@@ -197,3 +197,53 @@ reason.
 
 **Also corrected:** the forms now clear only after a *successful* submission,
 never after an error — a second click used to create a duplicate.
+
+## 8. Stage 4, as built — 13 December 2026
+
+**A public forum space.** `/forum` is no longer a locked door. Anyone — signed
+in or not — may read the open discussion. The members' and committee spaces
+are unchanged and stay closed; a space you may not open returns a plain 404
+rather than inviting you to sign in as somebody else.
+
+| | Read open | Read members' | Read committee | Post |
+|---|:--:|:--:|:--:|:--:|
+| Nobody signed in | yes | — | — | — |
+| Registered visitor | yes | — | — | open space, **waits** |
+| Member (lapsed) | yes | — | — | open space, **waits** |
+| Member (current) | yes | yes | — | both, **waits** |
+| Committee | yes | yes | yes | all three, direct |
+| Admin | yes | yes | yes | all three, direct |
+
+**Blog comments.** Anyone with an account may comment, a registered visitor
+included. A committee member's or an admin's comment appears at once;
+everyone else's waits. A reader who is not signed in sees the comments and an
+invitation to sign in or register.
+
+**What a contributor sees while waiting.** Their own discussion, reply or
+comment is visible to them alone, marked *waiting for approval*, so they are
+never left wondering whether it arrived. A reply that is still waiting does
+not push the discussion up the list, since nobody else can read it.
+
+**Approving a discussion releases the message it opened with**, so an approved
+topic is never an empty page.
+
+**The queue now carries all seven kinds** — resource, award, event, blog post,
+forum discussion, forum reply, blog comment — with a link to where each was
+written. Short messages are shown outright rather than behind a fold.
+
+**`isHidden` is gone.** Forum topics and posts now use the same ContentStatus
+as everything else; one boolean could not tell a post waiting for approval
+apart from one a moderator had taken down. Hiding maps to REJECTED, showing
+back to PUBLISHED, and existing rows kept exactly the visibility they had.
+
+**One fault found while testing and fixed.** A registered visitor who signed
+in from a discussion or a blog post was dropped on their account page, having
+lost their place: the sign-in only knew how to forward members. Visitors now
+have their own list of permitted destinations in `lib/portal-paths.ts`,
+beside the members' one.
+
+**Worth knowing.** Every ordinary member's forum message waits for the
+Secretariat, as §3 of these rules sets out. That is a deliberate association
+rule, not an oversight — but it does mean the members' forum moves at the
+speed of whoever clears the queue. Say the word if you would rather members
+in good standing posted directly and were moderated after the fact.

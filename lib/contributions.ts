@@ -12,13 +12,16 @@ import type { PortalRole, ContentStatus } from '@prisma/client';
  * Every rule lives here rather than in the four actions, so the matrix can
  * be read in one place and cannot drift apart between them.
  */
-export type ContributionKind = 'RESOURCE' | 'EVENT' | 'AWARD' | 'BLOG';
+export type ContributionKind = 'RESOURCE' | 'EVENT' | 'AWARD' | 'BLOG' | 'FORUM_TOPIC' | 'FORUM_POST' | 'COMMENT';
 
 export const KIND_LABELS: Record<ContributionKind, string> = {
   RESOURCE: 'Resource',
   EVENT: 'Event',
   AWARD: 'Award',
   BLOG: 'Blog post',
+  FORUM_TOPIC: 'Forum discussion',
+  FORUM_POST: 'Forum reply',
+  COMMENT: 'Blog comment',
 };
 
 export function mayContribute(role: PortalRole, kind: ContributionKind): boolean {

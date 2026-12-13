@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { consumePortalLoginCode, consumePortalLoginCodeWithToken } from '@/lib/portal-login';
 import { createPortalSession } from '@/lib/portal-auth';
 import { recordAudit } from '@/lib/audit';
-import { memberDoorAllows } from '@/lib/portal-paths';
+import { memberDoorAllows, visitorDoorAllows } from '@/lib/portal-paths';
 
 const codeSchema = z.object({
   email: z.string().email().max(254).optional(),
@@ -16,7 +16,7 @@ function destination(role: PortalRole, returnPath: string, isTest: boolean): str
   if (isTest) return returnPath.startsWith('/review/') || returnPath.startsWith('/forum') ? returnPath : '/portal/test';
   // A visitor has registered, not joined: the forum and the members' area are
   // not open to them, so they land on their own details page.
-  if (role === 'VISITOR') return '/account';
+  if (role === 'VISITOR') return visitorDoorAllows(returnPath) ? returnPath : '/account';
   // A member who came from the forum goes back to it; otherwise they land
   // on their own dashboard, which did not exist before.
   if (role === 'MEMBER') return memberDoorAllows(returnPath) ? returnPath : '/account';

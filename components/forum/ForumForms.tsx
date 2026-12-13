@@ -8,7 +8,7 @@ function Submit({ label }: { label: string }) {
   return <button type="submit" disabled={pending} className="btn-primary disabled:opacity-50">{pending ? 'Posting…' : label}</button>;
 }
 
-export function NewTopicForm({ space }: { space: 'members' | 'committee' }) {
+export function NewTopicForm({ space, isPublic, held }: { space: 'public' | 'members' | 'committee'; isPublic: boolean; held: boolean }) {
   const [state, action] = useFormState(createForumTopic, {});
   return (
     <form action={action} className="membership-card grid gap-5 p-6 sm:p-8">
@@ -22,13 +22,18 @@ export function NewTopicForm({ space }: { space: 'members' | 'committee' }) {
         Your message
         <textarea name="body" required minLength={10} maxLength={10000} rows={8} className="border border-stone-300 bg-white px-4 py-3 font-normal focus:outline-none focus:ring-2 focus:ring-[#c9ad84]" />
       </label>
-      <p className="text-xs text-stone-600">Only authorised members of this area can read your post. Do not share private applicant details or personal data.</p>
-      <div><Submit label="Start discussion" /></div>
+      <p className="text-xs text-stone-600">
+        {isPublic
+          ? 'Anyone can read the open discussion, including people who are not signed in. Do not share private details or personal data.'
+          : 'Only authorised members of this area can read your post. Do not share private applicant details or personal data.'}
+        {held && ' The Secretariat reads what you write before it appears.'}
+      </p>
+      <div><Submit label={held ? 'Send for approval' : 'Start discussion'} /></div>
     </form>
   );
 }
 
-export function ReplyForm({ topicId }: { topicId: string }) {
+export function ReplyForm({ topicId, held = false }: { topicId: string; held?: boolean }) {
   const [state, action] = useFormState(createForumReply, {});
   return (
     <form action={action} className="membership-card mt-8 grid gap-4 p-6 sm:p-8">
@@ -37,7 +42,8 @@ export function ReplyForm({ topicId }: { topicId: string }) {
       {state.error && <p role="alert" className="border border-red-300 bg-red-50 p-3 text-sm text-red-800">{state.error}</p>}
       <label className="sr-only" htmlFor="forum-reply">Your reply</label>
       <textarea id="forum-reply" name="body" required minLength={2} maxLength={10000} rows={5} placeholder="Share a useful response…" className="border border-stone-300 bg-white px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#c9ad84]" />
-      <div><Submit label="Post reply" /></div>
+      {held && <p className="text-xs text-stone-600">The Secretariat reads your reply before it appears to others.</p>}
+      <div><Submit label={held ? 'Send for approval' : 'Post reply'} /></div>
     </form>
   );
 }

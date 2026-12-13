@@ -99,6 +99,7 @@ function groupsFor(role: PortalRole, libraryOpen = true, waiting = 0): SidebarGr
           { href: '/blog', label: 'Blog', external: true },
           { href: '/events', label: 'Events', external: true },
           { href: '/awards', label: 'Awards', external: true },
+          { href: '/forum/public', label: 'Open discussion', external: true },
           { href: '/membership', label: 'Become a member', external: true },
         ],
       },
@@ -127,6 +128,7 @@ function groupsFor(role: PortalRole, libraryOpen = true, waiting = 0): SidebarGr
           : []),
         { href: '/events', label: 'Events', external: true },
         { href: '/awards', label: 'Awards', external: true },
+        ...(libraryOpen ? [] : [{ href: '/forum/public', label: 'Open discussion', external: true }]),
       ],
     },
   ];

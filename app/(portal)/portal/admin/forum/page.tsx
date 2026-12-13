@@ -36,7 +36,7 @@ export default async function AdminForumPage({ searchParams }: { searchParams: P
       <div className="mt-5 grid gap-3">
         {topics.length === 0 && <p className="membership-card p-6 text-stone-600">No discussions yet.</p>}
         {topics.map((topic) => <Link key={topic.id} href={`/forum/${forumSpacePath(topic.space)}/${topic.id}`} className="membership-card p-5 hover:border-[#c9ad84]">
-          <p className="membership-kicker !text-[#96501f]">{topic.space === 'MEMBERS' ? 'Members' : 'Committee'}{topic.isPinned ? ' · Pinned' : ''}{topic.isClosed ? ' · Closed' : ''}{topic.isHidden ? ' · Hidden' : ''}{topic.isDeleted ? ' · Removed' : ''}</p>
+          <p className="membership-kicker !text-[#96501f]">{topic.space === 'MEMBERS' ? 'Members' : topic.space === 'PUBLIC' ? 'Open' : 'Committee'}{topic.isPinned ? ' · Pinned' : ''}{topic.isClosed ? ' · Closed' : ''}{topic.status === 'REJECTED' ? ' · Hidden' : topic.status === 'PENDING' ? ' · Waiting for approval' : ''}{topic.isDeleted ? ' · Removed' : ''}</p>
           <h3 className="mt-1 text-lg font-bold text-[#273d33]">{topic.title}</h3>
           <p className="mt-1 text-sm text-stone-600">{topic.author.name} · {topic._count.posts} posts</p>
         </Link>)}

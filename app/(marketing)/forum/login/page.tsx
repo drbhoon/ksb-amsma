@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { getForumAccess } from '@/lib/forum';
-import { memberDoorAllows } from '@/lib/portal-paths';
+import { getForumView } from '@/lib/forum';
+import { memberDoorAllows, visitorDoorAllows } from '@/lib/portal-paths';
 import { safePortalReturnPath } from '@/lib/portal-auth';
 import { EmailLoginForm } from '@/components/portal/EmailLoginForm';
 
@@ -15,8 +15,15 @@ export default async function ForumLoginPage({ searchParams }: { searchParams: P
   // library, not only the forum, so it must honour where the person was
   // actually going. It used to force every sign-in to /forum, which sent a
   // member who had asked for their own dashboard to the wrong place.
-  const destination = memberDoorAllows(nextPath) ? nextPath : '/forum';
-  if (await getForumAccess()) redirect(destination);
+  // A registered visitor has no members' area, so they are forwarded by
+  // their own, shorter list. Before this they simply sat on a sign-in page
+  // they had already passed.
+  const view = await getForumView();
+  if (view.user) {
+    const isVisitor = !view.spaces.includes('MEMBERS');
+    const allows = isVisitor ? visitorDoorAllows : memberDoorAllows;
+    redirect(allows(nextPath) ? nextPath : isVisitor ? '/account' : '/forum');
+  }
 
   return (
     <div className="membership-surface min-h-[70vh] py-14 md:py-20">
@@ -27,7 +34,7 @@ export default async function ForumLoginPage({ searchParams }: { searchParams: P
           Members, committee members, administrators and registered visitors sign in with their email address. A code is sent only when you request it here.
         </p>
         <div className="membership-card p-6 sm:p-8">
-          <EmailLoginForm portalType="FORUM" nextPath={destination} />
+          <EmailLoginForm portalType="FORUM" nextPath={nextPath} />
           <p className="mt-5 text-xs leading-relaxed text-stone-500">The six-digit code expires after 15 minutes. No forum alerts are sent by email.</p>
         </div>
         <p className="mt-6 text-sm text-stone-600">

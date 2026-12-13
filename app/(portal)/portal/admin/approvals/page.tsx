@@ -22,7 +22,7 @@ export default async function ApprovalsPage() {
       <h1 className="amsma-portal-title">Approvals</h1>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-stone-600">
         Everything members and committee members have sent in, oldest first. Nothing here is on
-        the site yet. Committee blog posts are not listed: they publish directly.
+        the site yet. Committee blog posts, forum messages and comments are not listed: they publish directly.
       </p>
 
       {pending.length === 0 ? (
@@ -54,17 +54,33 @@ export default async function ApprovalsPage() {
 
               {item.summary && <p className="mt-3 text-sm leading-relaxed text-stone-700">{item.summary}</p>}
               {item.detail && (
-                <details className="mt-3">
-                  <summary className="cursor-pointer text-sm font-bold text-[#96501f]">Read it in full</summary>
-                  <p className="mt-2 whitespace-pre-line border-l-2 border-stone-200 pl-4 text-sm leading-relaxed text-stone-700">
+                // A short message - most forum replies and comments - is shown
+                // outright. Making a moderator expand two lines before they can
+                // judge them would slow the queue to a crawl.
+                item.detail.length <= 500 ? (
+                  <p className="mt-3 whitespace-pre-line border-l-2 border-stone-200 pl-4 text-sm leading-relaxed text-stone-700">
                     {item.detail}
                   </p>
-                </details>
+                ) : (
+                  <details className="mt-3">
+                    <summary className="cursor-pointer text-sm font-bold text-[#96501f]">Read it in full</summary>
+                    <p className="mt-2 whitespace-pre-line border-l-2 border-stone-200 pl-4 text-sm leading-relaxed text-stone-700">
+                      {item.detail}
+                    </p>
+                  </details>
+                )
               )}
               {item.fileId && (
                 <p className="mt-3 text-sm">
                   <a className="font-bold text-[#96501f] hover:underline" href={`/api/files/${item.fileId}`} target="_blank" rel="noopener noreferrer">
                     Open the attached file ({item.fileName}) ↗
+                  </a>
+                </p>
+              )}
+              {item.href && (
+                <p className="mt-3 text-sm">
+                  <a className="font-bold text-[#96501f] hover:underline" href={item.href} target="_blank" rel="noopener noreferrer">
+                    See it where it was written ↗
                   </a>
                 </p>
               )}
