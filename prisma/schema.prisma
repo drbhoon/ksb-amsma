@@ -25,6 +25,13 @@ enum CommitteeRole {
   COMMITTEE_MEMBER
 }
 
+/// The Managing Committee: one register, for governance and for the public page.
+///
+/// name, role, title, photo, displayOrder and showOnWebsite are the ADMIN'S to
+/// edit at /portal/admin/committee. prisma/seed.ts must never overwrite them -
+/// it runs on every boot, so an upsert that updated them would wipe the
+/// admin's work on the next deploy. email and canApproveApplications are
+/// identity and quorum, and stay with config/committee-members.ts.
 model CommitteeMember {
   id                     String        @id @default(cuid())
   slug                   String        @unique
@@ -36,10 +43,19 @@ model CommitteeMember {
   isTest                 Boolean       @default(false)
   createdAt              DateTime      @default(now())
 
+  /// Path under /public for the photograph shipped with the site.
+  photoPath     String?
+  /// An admin-uploaded photograph, which takes precedence over photoPath.
+  photoFileId   String?
+  photoFile     StoredFile? @relation("CommitteePhoto", fields: [photoFileId], references: [id], onDelete: SetNull)
+  displayOrder  Int         @default(0)
+  showOnWebsite Boolean     @default(true)
+
   reviews    ApplicationReview[]
   portalUser PortalUser?
 
   @@index([isTest, canApproveApplications])
+  @@index([showOnWebsite, displayOrder])
 }
 
 // ============================================================
@@ -572,10 +588,11 @@ model StoredFile {
   uploadedBy String?
   createdAt  DateTime @default(now())
 
-  publications     Publication[] @relation("PublicationFile")
-  awards           Award[]       @relation("AwardFile")
-  blogCovers       BlogPost[]    @relation("BlogCover")
-  eventAttachments Event[]       @relation("EventAttachment")
+  publications     Publication[]     @relation("PublicationFile")
+  awards           Award[]           @relation("AwardFile")
+  blogCovers       BlogPost[]        @relation("BlogCover")
+  eventAttachments Event[]           @relation("EventAttachment")
+  committeePhotos  CommitteeMember[] @relation("CommitteePhoto")
 }
 
 model GalleryImage {

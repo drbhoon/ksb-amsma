@@ -53,6 +53,7 @@ function groupsFor(role: PortalRole, libraryOpen = true, waiting = 0): SidebarGr
       {
         heading: 'Administration',
         items: [
+          { href: '/portal/admin/committee', label: 'Managing Committee' },
           { href: '/portal/admin/access', label: 'Admin access' },
         ],
       },

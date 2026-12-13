@@ -139,7 +139,7 @@ do it in stages, each one testable:
 | 2 | **Done, live.** Member dashboard; Resources becomes members-only. |
 | 3 | **Done.** Approvals queue; member and committee submission forms for resources, events and blog; plus the public **Awards** section (added 13 Dec at your request). |
 | 4 | **Done.** Public forum space; blog comments. (Registered visitor accounts were brought forward and are already live.) |
-| 5 | Committee page from the database; the three small corrections in §4.4. |
+| 5 | **Done.** Committee page from the database; the §4.4 corrections. |
 
 Stage 1 alone removes the problem that has been costing you time.
 
@@ -249,3 +249,54 @@ out — committee and admin post directly, everybody else waits for the
 Secretariat, however long-standing a member they are. Being a member gives
 you the members' space to read and write in; it does not make you a trusted
 poster. This is deliberate and should not be revisited without instruction.
+
+## 9. Stage 5, as built — 13 December 2026
+
+**The committee page is driven by the register.** `/committee` no longer
+carries its own hand-written list of nine people. It reads the
+`CommitteeMember` table — the same register that sends the committee their
+review links — so a name can only be spelt one way. An admin edits it at
+**/portal/admin/committee**: name, office, organisation, photograph, the
+order people appear in, and whether they appear at all. Saving renames their
+portal account too, and the public page updates at once.
+
+Three of the four §4.4 items were already done in earlier stages and were
+re-checked rather than rebuilt: the members page search covers both registers
+and says which one matched, the add-member form shows per-field errors, and a
+session lasts a month (`PORTAL_SESSION_DAYS`, default 30).
+
+**Eight of the nine lines on the page changed**, because the register spells
+names more fully than the page did and carries each person's organisation,
+which the page never showed. Nothing was invented: every value already
+existed in `config/committee-members.ts`. Anything not wanted can be edited
+in the admin page without a deploy.
+
+**Three faults found and fixed, all in the boot path.** The seed runs on every
+deploy, so each of these would have struck in production, not in testing:
+
+1. It upserted `name`, `role` and `title` on every boot. An admin's edits
+   would have been silently wiped by the next deploy. It now only creates a
+   missing office bearer and keeps email and voting rights in step.
+2. It matched the portal account on `committeeMemberId`, which is
+   `ON DELETE SET NULL`. A removed committee row orphaned the account, and the
+   next seed died on the duplicate email — and a failed seed stops membership
+   applications. It now matches on the email address and repairs the link.
+3. It wrote `role: 'COMMITTEE'`, and renamed the configured administrator
+   "AMSMA Administrator". Where one person is both Vice President and site
+   administrator, a deploy would have taken their admin rights away and put
+   "AMSMA Administrator" on the public committee page. Both now leave a
+   committee member's real name and an existing admin's role alone.
+
+**`/committee` is now rendered per request rather than prerendered.** This is
+the one deliberate departure from keeping the public pages static. Building it
+into static HTML would make `next build` depend on reaching the production
+database, which turns a database hiccup into a failed deploy. The query behind
+it is cached for an hour and dropped the instant an admin saves, so the cost
+is about one database read an hour and an edit still appears immediately. A
+change made directly in the database, bypassing the admin page, can take up to
+an hour to show.
+
+**Not in scope, deliberately.** Admitting somebody to the Managing Committee
+or removing them is a governance act under the Memorandum, not a web edit, so
+sign-in addresses and who may vote on applications stay in
+`config/committee-members.ts` and need a developer.

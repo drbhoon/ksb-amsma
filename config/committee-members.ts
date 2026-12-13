@@ -1,10 +1,23 @@
 /**
- * AMSMA Managing Committee — single source of truth.
+ * AMSMA Managing Committee — the FIRST-RUN register and the governance
+ * constants. It is no longer what the public committee page reads.
+ *
+ * Since Stage 5 the live register is the CommitteeMember table, and the
+ * committee page is driven from it so that an admin can edit it at
+ * /portal/admin/committee. The names, roles, titles, photographs and ordering
+ * below are used ONLY when a slug is missing from the database: the seed runs
+ * on every boot and must not overwrite an admin's edits. Change somebody's
+ * name here and nothing happens to a database that already holds them — edit
+ * them in the admin page instead.
+ *
+ * What this file still governs, because the admin cannot edit it:
+ *   - email                  (identity: sign-in and committee review links)
+ *   - canApproveApplications (quorum)
+ *   - APPROVAL_QUORUM        (governance)
  *
  * Used by:
- *   - prisma/seed.ts        (creates committee rows and the portal allowlist)
- *   - app/(marketing)/page.tsx  (homepage committee cards)
- *   - app/(marketing)/committee/page.tsx (committee page, Phase 2)
+ *   - prisma/seed.ts        (creates missing committee rows and portal accounts)
+ *   - lib/approval-workflow.ts, lib/email.ts (quorum only)
  *
  * The committee email addresses below were approved by the user.
  * Do not replace them with older addresses recovered from another branch or file.
@@ -30,6 +43,8 @@ export interface CommitteeMember {
   title: string;                // e.g. "Director, IIT Patna"
   email: string;                // server-only approved email address
   canApproveApplications: boolean; // set false to skip a member from approval quorum
+  photoPath?: string;           // first-run only; the admin can replace the photograph
+  displayOrder: number;         // first-run only; the admin can reorder the page
 }
 
 export const COMMITTEE_MEMBERS: CommitteeMember[] = [
@@ -41,6 +56,8 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     title: 'Director, IIT Patna',
     email: 'tnsiitb@gmail.com',
     canApproveApplications: true,
+    photoPath: '/assets/committee/trilok-nath-singh.jpg',
+    displayOrder: 1,
   },
   {
     slug: 'ramesh-bhatawdekar',
@@ -50,6 +67,8 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     title: 'Consultant, Aggregates & Mining',
     email: 'rmbhatawdekar@gmail.com',
     canApproveApplications: true,
+    photoPath: '/assets/committee/ramesh-murlidhar-bhatawdekar.jpg',
+    displayOrder: 2,
   },
   {
     slug: 'susheel-kumar',
@@ -59,6 +78,8 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     title: 'Mines Department, Telangana',
     email: 'basavarajususheel@gmail.com',
     canApproveApplications: true,
+    photoPath: '/assets/committee/brv-susheel-kumar.jpg',
+    displayOrder: 3,
   },
   {
     slug: 'karnail-singh-bhoon',
@@ -68,6 +89,8 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     title: 'COTO, RDC Concrete (India) Ltd.',
     email: 'ksbhoon@rdc.in',
     canApproveApplications: true,
+    photoPath: '/assets/committee/karnail-singh-bhoon.jpg',
+    displayOrder: 4,
   },
   {
     slug: 'anil-kumar-banchhor',
@@ -77,6 +100,8 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     title: 'MD & CEO, RDC Concrete (I) Ltd.',
     email: 'anil@rdc.in',
     canApproveApplications: true,
+    photoPath: '/assets/committee/anil-kumar-banchhor.jpg',
+    displayOrder: 5,
   },
   {
     slug: 'rahul-ralegaonkar',
@@ -86,6 +111,8 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     title: 'Professor, VNIT Nagpur',
     email: 'rvralegaonkar@civ.vnit.ac.in',
     canApproveApplications: true,
+    photoPath: '/assets/committee/rahul-vasant-ralegaonkar.jpg',
+    displayOrder: 6,
   },
   {
     slug: 'srikant-annavarapu',
@@ -95,6 +122,8 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     title: 'MD, Master Geotech Services',
     email: 'mgsrikant@gmail.com',
     canApproveApplications: true,
+    photoPath: '/assets/committee/srikant-annavarapu.jpg',
+    displayOrder: 7,
   },
   {
     slug: 'rudra-mohan-sahu',
@@ -104,6 +133,8 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     title: 'Jagannath Stones',
     email: 'rudra.sahu@jagannathstones.com',
     canApproveApplications: true,
+    photoPath: '/assets/committee/rudra-mohan-sahu.jpg',
+    displayOrder: 8,
   },
   {
     slug: 'anil-kapoor',
@@ -113,6 +144,8 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     title: 'AVSM, VSM, PhD (Retired)',
     email: 'anilkapoor2012@yahoo.co.in',
     canApproveApplications: true,
+    photoPath: '/assets/committee/anil-kapoor.png',
+    displayOrder: 9,
   },
 ];
 
