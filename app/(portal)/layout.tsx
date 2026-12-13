@@ -1,0 +1,113 @@
+import Link from 'next/link';
+import { getCurrentPortalUser } from '@/lib/portal-auth';
+import { LogoutButton } from '@/components/portal/LogoutButton';
+import { PortalSidebar, type SidebarGroup } from '@/components/portal/PortalSidebar';
+
+/**
+ * The signed-in area has its own shell. It deliberately does NOT use the
+ * public site header: that header's RESOURCES, EVENTS and BLOG links sat
+ * directly above admin tabs of the same name, and the public pages they lead
+ * to carry no link back, so one click stranded the user outside the portal.
+ *
+ * Here there is exactly one way out — "Back to public site" — and the left
+ * sidebar lists only the sections this role may open.
+ */
+function groupsFor(role: 'ADMIN' | 'COMMITTEE' | 'MEMBER'): SidebarGroup[] {
+  if (role === 'ADMIN') {
+    return [
+      {
+        heading: 'Membership',
+        items: [
+          { href: '/portal/admin', label: 'Applications' },
+          { href: '/portal/admin/members', label: 'Approved members' },
+        ],
+      },
+      {
+        heading: 'Content',
+        items: [
+          { href: '/portal/admin/resources', label: 'Resources' },
+          { href: '/portal/admin/events', label: 'Events' },
+          { href: '/portal/admin/blog', label: 'Blog' },
+          { href: '/portal/admin/forum', label: 'Forum moderation' },
+        ],
+      },
+      {
+        heading: 'Administration',
+        items: [
+          { href: '/portal/admin/access', label: 'Admin access' },
+        ],
+      },
+    ];
+  }
+
+  if (role === 'COMMITTEE') {
+    // Before this, a committee member had no navigation at all: nothing linked
+    // them to the blog they are entitled to write, and the blog page itself
+    // rendered its tab bar for admins only.
+    return [
+      {
+        heading: 'Committee',
+        items: [
+          { href: '/portal', label: 'My application reviews' },
+          { href: '/portal/admin/blog', label: 'Write a blog post' },
+        ],
+      },
+      {
+        heading: 'Members’ area',
+        items: [
+          { href: '/forum', label: 'Forum', external: true },
+          { href: '/resources', label: 'Resources', external: true },
+        ],
+      },
+    ];
+  }
+
+  return [
+    {
+      heading: 'Members’ area',
+      items: [
+        { href: '/forum', label: 'Forum', external: true },
+        { href: '/resources', label: 'Resources', external: true },
+      ],
+    },
+  ];
+}
+
+const roleLabel: Record<string, string> = {
+  ADMIN: 'Administrator',
+  COMMITTEE: 'Managing Committee',
+  MEMBER: 'Member',
+};
+
+export default async function PortalLayout({ children }: { children: React.ReactNode }) {
+  const user = await getCurrentPortalUser();
+
+  // Not signed in: render the page alone and let it redirect to its own login.
+  if (!user) return <>{children}</>;
+
+  return (
+    <div className="amsma-portal">
+      <header className="amsma-portal-bar">
+        <Link href="/portal" className="amsma-portal-brand">
+          <img src="/assets/brand/AMSMA_QuarryStrata_Option3_Primary.svg" alt="" width="96" height="91" />
+          <span>
+            <strong>AMSMA</strong>
+            <em>{roleLabel[user.role] || 'Portal'}</em>
+          </span>
+        </Link>
+        <div className="amsma-portal-barside">
+          <Link href="/" className="amsma-portal-exit">← Back to public site</Link>
+          <span className="amsma-portal-who">{user.name}</span>
+          <LogoutButton className="amsma-portal-signout" />
+        </div>
+      </header>
+
+      <div className="amsma-portal-body">
+        <aside className="amsma-portal-aside">
+          <PortalSidebar groups={groupsFor(user.role)} />
+        </aside>
+        <main className="amsma-portal-main">{children}</main>
+      </div>
+    </div>
+  );
+}

@@ -2,8 +2,6 @@ import { redirect } from 'next/navigation';
 import { getCurrentPortalUser } from '@/lib/portal-auth';
 import { prisma } from '@/lib/db';
 import { formatBytes } from '@/lib/uploads';
-import { LogoutButton } from '@/components/portal/LogoutButton';
-import { AdminPortalNav } from '@/components/portal/AdminPortalNav';
 import { EventForm } from '@/components/portal/EventForm';
 import { EventActions } from '@/components/portal/EventActions';
 import { deleteEvent, toggleEvent } from './actions';
@@ -28,17 +26,14 @@ export default async function AdminEventsPage() {
   });
 
   return (
-    <div className="membership-surface min-h-screen py-10 md:py-14">
-      <div className="container-x">
+    <div className="amsma-portal-page">
+      <div>
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-300 pb-6">
           <div>
-            <p className="membership-kicker !text-[#96501f]">Access controlled</p>
-            <h1 className="mt-2 text-3xl font-bold">AMSMA admin dashboard</h1>
-            <p className="mt-2 text-stone-600">Signed in as {user.name}</p>
-          </div>
-          <LogoutButton />
+            <p className="membership-kicker !text-[#96501f]">Content</p>
+            <h1 className="mt-2 text-3xl font-bold">Events</h1>
+            </div>
         </div>
-        <AdminPortalNav current="events" />
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start">
           <EventForm />

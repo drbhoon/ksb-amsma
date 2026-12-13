@@ -1,8 +1,5 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Header } from '@/components/marketing/Header';
-import { Footer } from '@/components/marketing/Footer';
-import { LogoutButton } from '@/components/portal/LogoutButton';
 import { getCurrentPortalUser } from '@/lib/portal-auth';
 import { prisma } from '@/lib/db';
 
@@ -26,7 +23,7 @@ export default async function CommitteePortalPage() {
   if (user.role === 'ADMIN') redirect('/portal/admin');
   if (user.role === 'MEMBER') redirect('/forum');
   if (!user.committeeMemberId) {
-    return <><Header /><main className="container-x py-16"><p>This account is not linked to a committee member.</p></main><Footer /></>;
+    return <div className="amsma-portal-page"><p>This account is not linked to a committee member. Ask the Secretariat to link it.</p></div>;
   }
   const reviews = await prisma.applicationReview.findMany({
     where: { committeeMemberId: user.committeeMemberId },
@@ -35,11 +32,10 @@ export default async function CommitteePortalPage() {
   });
 
   return (
-    <><Header /><main className="membership-surface min-h-[70vh] py-12 md:py-16">
-      <div className="container-x">
+    <div className="amsma-portal-page">
+      <div>
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-300 pb-6">
-          <div><p className="membership-kicker !text-[#96501f]">Committee portal</p><h1 className="mt-2 text-3xl font-bold">Welcome, {user.name}</h1></div>
-          <LogoutButton />
+          <div><p className="membership-kicker !text-[#96501f]">Committee</p><h1 className="mt-2 text-3xl font-bold">My application reviews</h1></div>
         </div>
         <div className="mt-8 grid gap-4">
           {reviews.length === 0 && <div className="membership-card p-8 text-stone-600">There are no applications assigned to you.</div>}
@@ -64,6 +60,6 @@ export default async function CommitteePortalPage() {
           })}
         </div>
       </div>
-    </main><Footer /></>
+    </div>
   );
 }

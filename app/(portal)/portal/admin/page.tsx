@@ -2,9 +2,7 @@ import { redirect } from 'next/navigation';
 import { getCurrentPortalUser } from '@/lib/portal-auth';
 import { prisma } from '@/lib/db';
 import { pauseExpiredCommitteeReviews } from '@/lib/approval-workflow';
-import { LogoutButton } from '@/components/portal/LogoutButton';
 import { AdminActions } from '@/components/portal/AdminActions';
-import { AdminPortalNav } from '@/components/portal/AdminPortalNav';
 import { APPROVAL_QUORUM } from '@/config/committee-members';
 
 export const dynamic = 'force-dynamic';
@@ -22,13 +20,11 @@ export default async function AdminPage() {
   });
 
   return (
-    <div className="membership-surface min-h-screen py-10 md:py-14">
-      <div className="container-x">
+    <div className="amsma-portal-page">
+      <div>
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-300 pb-6">
-          <div><p className="membership-kicker !text-[#96501f]">Access controlled</p><h1 className="mt-2 text-3xl font-bold">AMSMA admin dashboard</h1><p className="mt-2 text-stone-600">Signed in as {user.name}</p></div>
-          <LogoutButton />
+          <div><p className="membership-kicker !text-[#96501f]">Membership</p><h1 className="mt-2 text-3xl font-bold">Membership applications</h1></div>
         </div>
-        <AdminPortalNav current="applications" />
         <div className="mt-8 grid gap-5">
           {applications.length === 0 && <div className="membership-card p-8 text-stone-600">No membership applications have been submitted.</div>}
           {applications.map((application) => {

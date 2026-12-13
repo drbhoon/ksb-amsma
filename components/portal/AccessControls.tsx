@@ -1,7 +1,7 @@
 'use client';
 
 import { useFormState, useFormStatus } from 'react-dom';
-import { setAdminRole } from '@/app/(marketing)/portal/admin/access/actions';
+import { setAdminRole } from '@/app/(portal)/portal/admin/access/actions';
 
 function Button({ label }: { label: string }) {
   const { pending } = useFormStatus();

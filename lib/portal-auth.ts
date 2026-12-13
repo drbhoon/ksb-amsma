@@ -4,7 +4,22 @@ import { prisma } from './db';
 import { generateToken } from './tokens';
 
 const SESSION_COOKIE = 'amsma_portal_session';
-const SESSION_HOURS = 12;
+
+/**
+ * How long one sign-in lasts.
+ *
+ * It was 12 hours, which meant a fresh six-digit code almost every visit.
+ * Committee members look in once a week or less, so that was pure friction
+ * for no real gain: the code itself is the security boundary, and a stolen
+ * session can be ended at any time by setting the portal user inactive.
+ * A month is the working default; PORTAL_SESSION_DAYS overrides it.
+ */
+const SESSION_DAYS = (() => {
+  const configured = Number(process.env.PORTAL_SESSION_DAYS);
+  return Number.isFinite(configured) && configured > 0 && configured <= 365
+    ? configured
+    : 30;
+})();
 
 function tokenHash(token: string): string {
   return crypto.createHash('sha256').update(token).digest('hex');
@@ -12,7 +27,7 @@ function tokenHash(token: string): string {
 
 export async function createPortalSession(userId: string): Promise<void> {
   const token = generateToken();
-  const expiresAt = new Date(Date.now() + SESSION_HOURS * 60 * 60 * 1000);
+  const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
   await prisma.$transaction([
     prisma.portalSession.create({
       data: { userId, tokenHash: tokenHash(token), expiresAt },

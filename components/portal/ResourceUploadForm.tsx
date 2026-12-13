@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
-import { createResource } from '@/app/(marketing)/portal/admin/resources/actions';
+import { createResource } from '@/app/(portal)/portal/admin/resources/actions';
 
 function UploadButton() {
   const { pending } = useFormStatus();

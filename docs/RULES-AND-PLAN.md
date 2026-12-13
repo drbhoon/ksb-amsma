@@ -1,0 +1,150 @@
+# AMSMA — access rules and build plan
+
+Drafted 13 December 2026 from Dr Bhoon's decisions. **Nothing here is built
+yet.** This is the specification to approve before any code changes.
+
+Companion document: `docs/SITE-AUDIT.md` — what the site does today.
+
+---
+
+## 1. Audiences
+
+Your four categories, plus one that follows from your answers.
+
+| # | Audience | How they get in |
+|---|---|---|
+| 1 | **Visitor** | No account. Reads public pages. |
+| 2 | **Registered visitor** | Free self-service account: email + six-digit code. *(new — see §5.1)* |
+| 3 | **Member** | Enrolled per the MoM. Email + code. |
+| 4 | **Committee** | One of the nine office bearers. Email + code. |
+| 5 | **Admin** | Full rights. Email + code. Granted by another admin. |
+
+Every signed-in session lasts **one month**.
+
+## 2. What each audience can see
+
+| Page | Visitor | Registered | Member | Committee | Admin |
+|---|:--:|:--:|:--:|:--:|:--:|
+| Home, About, Our Work, Committee | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Membership, Contact, Privacy | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Events | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Blog (read) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Forum — public space | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Resources** | ❌ | ❌ | ✅ | ✅ | ✅ |
+| Forum — members' space | ❌ | ❌ | ✅ | ✅ | ✅ |
+| Forum — committee space | ❌ | ❌ | ❌ | ✅ | ✅ |
+| Member dashboard | ❌ | ❌ | ✅ | ✅ | ✅ |
+| Application reviews | ❌ | ❌ | ❌ | ✅ | ✅ |
+| Admin sections | ❌ | ❌ | ❌ | ❌ | ✅ |
+
+**Resources leaves the public navigation.** It becomes a membership benefit.
+
+## 3. What each audience can contribute
+
+Everything in this table is **held for admin approval** unless the row says
+otherwise. Nothing a non-admin writes appears on the site until an admin
+releases it.
+
+| Contribution | Registered | Member | Committee | Admin |
+|---|:--:|:--:|:--:|:--:|
+| Forum post / new topic (public space) | ⏳ | ⏳ | ✅ direct | ✅ direct |
+| Forum post (members' / committee space) | — | ⏳ | ✅ direct | ✅ direct |
+| Blog **comment** | ⏳ | ⏳ | ✅ direct | ✅ direct |
+| Blog **post** | ❌ | ⏳ | ✅ direct | ✅ direct |
+| Resource (document, e-book, video link) | ❌ | ⏳ | ⏳ | ✅ direct |
+| Event | ❌ | ⏳ | ⏳ | ✅ direct |
+
+**The committee line, in Dr Bhoon's words (13 Dec):** *"A committee member can
+start a chat and blog post without approval. He needs approval only for
+upload."* So a committee member writes freely — forum, blog post, blog comment —
+and is held for approval only when uploading a **resource or an event**, which
+are the two things that put a file on the site. Ordinary members are held for
+approval on everything.
+
+⏳ = submitted, hidden, awaits an admin. ✅ direct = published immediately.
+
+**Admin has full rights** — publish anything, edit or delete anything, approve
+or reject anything, and grant admin rights to a Managing Committee member.
+
+## 4. What gets built
+
+### 4.1 Navigation — the cause of the afternoon you lost
+
+- A **separate signed-in area** with its own shell. The public site header does
+  not appear on it.
+- **Left sidebar**, listing only what that role may open. No tabs in the page
+  body.
+- One clear **"Back to public site"** link, and the reverse: a **"Sign in"** /
+  **"My account"** control in the public header, which today has neither.
+- `/portal/login` gains a **Member / Visitor** door; today it offers only
+  Committee and Admin, so a member has no way in.
+- A committee member gets a sidebar with **Blog** in it. Today nothing links
+  them to the blog at all.
+- No collapsed `▶` blocks hiding a form. Controls are visible or on their own
+  page.
+
+### 4.2 One approvals queue
+
+A single admin page listing everything waiting: forum posts, blog comments,
+blog posts, resources, events. Each with who submitted it, when, the content,
+and Approve / Reject. A count badge in the sidebar so nothing sits unnoticed.
+
+### 4.3 New things that do not exist today
+
+- **Registered visitor accounts** — self-service sign-up.
+- **A public forum space** — the existing forum is members-only.
+- **Blog comments** — there is no comment feature at all.
+- **Member dashboard** — membership number, category, subscription expiry,
+  own details, links to Resources, Events and the Forum.
+- **Submission forms for members and committee** — today only an admin has any
+  way to upload.
+
+### 4.4 Corrections to what exists
+
+- Committee page driven from the database, so an admin can edit it. One
+  register, one spelling of every name.
+- The members page search covers both registers, and says which it searched.
+- Clear per-field errors on the add-member form.
+- Session lifetime of one month.
+
+## 5. Consequences of your answers — please confirm
+
+**5.1 A fifth kind of account.** "The public must register and sign in before
+posting" means an account that is neither a member nor committee. I have called
+it a *registered visitor*: free, self-service, can read public pages, post in
+the public forum and comment on blogs — everything held for approval. It gets
+no Resources and no members' forum. You described four categories, so I want
+your nod on the fifth existing.
+
+**5.2 The members' forum stays private.** The existing forum is described
+on-site as "a private place for AMSMA members". Rather than open it, I would
+add a **separate public space** alongside it. Members keep their private space;
+the public gets its own.
+
+**5.3 Committee writing is free; committee uploads are not.** Settled 13 Dec:
+a committee member starts forum chats, writes blog posts and comments with no
+approval, exactly as today. Approval applies to them only for resource and
+event uploads. Nothing about the committee's present freedom is taken away.
+
+**5.4 Admin rights go to committee members only.** As you confirmed. Someone
+outside the nine cannot be made an admin without a further change.
+
+**5.5 Size.** This is a substantial build — five audiences, a moderation
+workflow, three features that do not exist, and a navigation rebuild. I would
+do it in stages, each one testable:
+
+| Stage | Contents |
+|---|---|
+| 1 | Signed-in shell + left sidebar + sign-in links + member door. Fixes the navigation trap. |
+| 2 | Member dashboard; Resources becomes members-only. |
+| 3 | Approvals queue; member and committee submission forms for resources, events and blog. |
+| 4 | Registered visitor accounts; public forum space; blog comments. |
+| 5 | Committee page from the database; the three small corrections in §4.4. |
+
+Stage 1 alone removes the problem that has been costing you time.
+
+## 6. Not touched
+
+Razorpay stays on hold and test payments stay on. The Schedule C approval
+workflow — sponsor, committee vote, quorum of 5 of 9 — is unchanged. The public
+pages' design is unchanged.

@@ -3,8 +3,6 @@ import { redirect } from 'next/navigation';
 import { getCurrentPortalUser } from '@/lib/portal-auth';
 import { prisma } from '@/lib/db';
 import { forumSpacePath } from '@/lib/forum';
-import { LogoutButton } from '@/components/portal/LogoutButton';
-import { AdminPortalNav } from '@/components/portal/AdminPortalNav';
 import { ModerationAction } from '@/components/forum/ModerationAction';
 
 export const dynamic = 'force-dynamic';
@@ -28,12 +26,10 @@ export default async function AdminForumPage({ searchParams }: { searchParams: P
     prisma.auditEvent.findMany({ where: { event: 'FORUM_MODERATION' }, include: { actorUser: { select: { name: true } } }, orderBy: { createdAt: 'desc' }, take: 20 }),
   ]);
 
-  return <div className="membership-surface min-h-screen py-10 md:py-14"><div className="container-x">
+  return <div className="amsma-portal-page"><div>
     <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-300 pb-6">
-      <div><p className="membership-kicker !text-[#96501f]">Admin tools</p><h1 className="mt-2 text-3xl font-bold">Forum moderation</h1><p className="mt-2 text-stone-600">Review discussions, restore removed content and control posting access.</p></div>
-      <LogoutButton />
+      <div><p className="membership-kicker !text-[#96501f]">Content</p><h1 className="mt-2 text-3xl font-bold">Forum moderation</h1><p className="mt-2 text-stone-600">Review discussions, restore removed content and control posting access.</p></div>
     </div>
-    <AdminPortalNav current="forum" />
     <section className="mt-9">
       <h2 className="text-2xl font-bold text-[#273d33]">Discussions</h2>
       <p className="mt-2 text-sm text-stone-600">Open a discussion to hide or remove content, pin it, or close replies. Removal can be undone.</p>

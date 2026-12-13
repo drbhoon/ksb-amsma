@@ -33,6 +33,11 @@ export function Header() {
         </button>
         <nav id="amsma-navigation" className={`amsma-nav ${open ? 'is-open' : ''}`} aria-label="Main navigation">
           {NAV_LINKS.map((link) => <Link key={link.href} href={link.href} onClick={() => setOpen(false)}>{link.label}</Link>)}
+          {/* The only way in used to be a "Login" link buried in the footer.
+              This stays a plain static link so the public pages are not forced
+              to render per request: /portal/login already sends anyone who is
+              already signed in straight on to their own area. */}
+          <Link href="/portal/login" className="amsma-nav-account" onClick={() => setOpen(false)}>Sign in</Link>
           <Link href="/membership" className="amsma-nav-cta" onClick={() => setOpen(false)}>Membership</Link>
         </nav>
       </div>

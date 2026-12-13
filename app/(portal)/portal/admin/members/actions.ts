@@ -7,7 +7,45 @@ import { getCurrentPortalUser } from '@/lib/portal-auth';
 import { prisma } from '@/lib/db';
 import { generateMemberNo } from '@/lib/membership';
 
-export type MemberActionState = { error?: string; ok?: string };
+export type MemberActionState = {
+  error?: string;
+  ok?: string;
+  /** Per-field messages, keyed by form field name. */
+  fieldErrors?: Record<string, string>;
+};
+
+/**
+ * A single "check all required details" message tells the admin nothing about
+ * which of fourteen fields is wrong. Name every field so the message can say
+ * what is actually missing.
+ */
+const FIELD_LABELS: Record<string, string> = {
+  organizationName: 'Organisation', contactName: 'Contact name', email: 'Email',
+  phone: 'Phone', tier: 'Membership category', address: 'Complete address',
+  city: 'City', state: 'State', pan: 'PAN', gstNumber: 'GST number',
+  crushingCapacityMtMonth: 'Crushing capacity MT/month',
+  admittedAt: 'Admission date', expiresAt: 'Expiry date',
+};
+
+function toFieldErrors(error: z.ZodError): Record<string, string> {
+  const errors: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const field = String(issue.path[0] ?? '');
+    if (!field || errors[field]) continue;
+    const label = FIELD_LABELS[field] || field;
+    const bare = issue.message === 'Required'
+      || issue.message.startsWith('Expected')
+      || issue.message.startsWith('Invalid input');
+    errors[field] = bare ? `${label} is required.` : `${label}: ${issue.message}`;
+  }
+  return errors;
+}
+
+function summarise(fieldErrors: Record<string, string>): string {
+  const names = Object.keys(fieldErrors).map((key) => FIELD_LABELS[key] || key);
+  if (names.length === 1) return `${names[0]} needs attention.`;
+  return `${names.length} fields need attention: ${names.join(', ')}.`;
+}
 
 const memberSchema = z.object({
   organizationName: z.string().trim().min(2).max(180), contactName: z.string().trim().min(2).max(120),
@@ -33,13 +71,31 @@ export async function addMember(_previous: MemberActionState, formData: FormData
     state: formData.get('state'), pan: formData.get('pan'), gstNumber: String(formData.get('gstNumber') || '').trim() || undefined,
     crushingCapacityMtMonth: rawCapacity || undefined, admittedAt: formData.get('admittedAt'), expiresAt: formData.get('expiresAt'),
   });
-  if (!parsed.success) return { error: 'Check all required details and enter valid dates, email, and contact information.' };
+  if (!parsed.success) {
+    const fieldErrors = toFieldErrors(parsed.error);
+    return { error: summarise(fieldErrors), fieldErrors };
+  }
   const data = parsed.data;
-  if (data.expiresAt <= data.admittedAt) return { error: 'The expiry date must be after the admission date.' };
-  if (data.tier.startsWith('ORDINARY') && !data.crushingCapacityMtMonth) return { error: 'Enter crushing capacity for an Ordinary Member.' };
+  if (data.expiresAt <= data.admittedAt) {
+    return {
+      error: 'The expiry date must be after the admission date.',
+      fieldErrors: { expiresAt: 'The expiry date must be after the admission date.' },
+    };
+  }
+  if (data.tier.startsWith('ORDINARY') && !data.crushingCapacityMtMonth) {
+    return {
+      error: 'Enter crushing capacity for an Ordinary Member.',
+      fieldErrors: { crushingCapacityMtMonth: 'An Ordinary Member needs a crushing capacity in MT per month.' },
+    };
+  }
 
   const existing = await prisma.member.findUnique({ where: { email: data.email } });
-  if (existing && existing.status !== 'TERMINATED') return { error: 'An approved member already uses this email address.' };
+  if (existing && existing.status !== 'TERMINATED') {
+    return {
+      error: 'An approved member already uses this email address.',
+      fieldErrors: { email: `${existing.organizationName} (${existing.memberNo}) is already registered with this email address.` },
+    };
+  }
   const common = {
     tier: data.tier, organizationName: data.organizationName, contactName: data.contactName, email: data.email,
     phone: data.phone, address: data.address, city: data.city, state: data.state, pan: data.pan,

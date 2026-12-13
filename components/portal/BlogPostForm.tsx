@@ -1,7 +1,7 @@
 'use client';
 
 import { useFormState, useFormStatus } from 'react-dom';
-import { createBlogPost } from '@/app/(marketing)/portal/admin/blog/actions';
+import { createBlogPost } from '@/app/(portal)/portal/admin/blog/actions';
 
 function SaveButton() {
   const { pending } = useFormStatus();
