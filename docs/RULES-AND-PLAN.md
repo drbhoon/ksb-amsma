@@ -242,8 +242,10 @@ lost their place: the sign-in only knew how to forward members. Visitors now
 have their own list of permitted destinations in `lib/portal-paths.ts`,
 beside the members' one.
 
-**Worth knowing.** Every ordinary member's forum message waits for the
-Secretariat, as §3 of these rules sets out. That is a deliberate association
-rule, not an oversight — but it does mean the members' forum moves at the
-speed of whoever clears the queue. Say the word if you would rather members
-in good standing posted directly and were moderated after the fact.
+**Settled, 13 December 2026.** Asked whether members in good standing
+should post directly and be moderated afterwards, the answer was: *only
+committee members, not other members*. So the rule stands as §3 sets it
+out — committee and admin post directly, everybody else waits for the
+Secretariat, however long-standing a member they are. Being a member gives
+you the members' space to read and write in; it does not make you a trusted
+poster. This is deliberate and should not be revisited without instruction.
