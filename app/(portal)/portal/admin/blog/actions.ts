@@ -1,5 +1,7 @@
 'use server';
 
+import { formText } from '@/lib/form-text';
+
 import { revalidatePath } from 'next/cache';
 import { getCurrentPortalUser } from '@/lib/portal-auth';
 import { prisma } from '@/lib/db';
@@ -39,9 +41,9 @@ function slugify(title: string): string {
 export async function createBlogPost(_previous: BlogActionState, formData: FormData): Promise<BlogActionState> {
   const user = await requireWriter();
 
-  const title = String(formData.get('title') || '').trim();
-  const excerpt = String(formData.get('excerpt') || '').trim();
-  const body = String(formData.get('body') || '').trim();
+  const title = formText(formData.get('title'));
+  const excerpt = formText(formData.get('excerpt'));
+  const body = formText(formData.get('body'));
   const publishNow = formData.get('publish') === 'on';
 
   if (title.length < 3) return { error: 'Enter a title with at least three characters.' };

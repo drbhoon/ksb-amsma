@@ -2,6 +2,7 @@
 
 import { useFormState, useFormStatus } from 'react-dom';
 import { createEvent } from '@/app/(portal)/portal/admin/events/actions';
+import { CountedInput, CountedTextarea } from './fields';
 
 function SaveButton() {
   const { pending } = useFormStatus();
@@ -30,10 +31,7 @@ export function EventForm() {
       {state.error && <p role="alert" className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{state.error}</p>}
       {state.ok && <p className="border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{state.ok}</p>}
 
-      <label className="grid gap-2">
-        <span className={label}>Name of the event</span>
-        <input name="title" required minLength={3} maxLength={160} className={field} placeholder="First Annual General Meeting" />
-      </label>
+      <CountedInput name="title" label="Name of the event" required minLength={3} maxLength={160} placeholder="First Annual General Meeting" />
 
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="grid gap-2">
@@ -47,20 +45,11 @@ export function EventForm() {
         </label>
       </div>
 
-      <label className="grid gap-2">
-        <span className={label}>Venue</span>
-        <input name="location" required maxLength={200} className={field} placeholder="Hotel Sahara Star, Mumbai" />
-      </label>
+      <CountedInput name="location" label="Venue" required maxLength={200} placeholder="Hotel Sahara Star, Mumbai" />
 
-      <label className="grid gap-2">
-        <span className={label}>Summary</span>
-        <textarea name="summary" rows={2} maxLength={400} className={field} placeholder="One or two lines shown on the Events listing." />
-      </label>
+      <CountedTextarea name="summary" label="Summary" required limit={400} rows={2} hint="One or two lines shown on the Events listing." />
 
-      <label className="grid gap-2">
-        <span className={label}>Details of the event</span>
-        <textarea name="description" rows={7} maxLength={6000} className={field} placeholder="Agenda, who should attend, how to register, contact for queries." />
-      </label>
+      <CountedTextarea name="description" label="Details of the event" required limit={6000} rows={7} hint="Agenda, who should attend, how to register, contact for queries." />
 
       <label className="grid gap-2">
         <span className={label}>Event brochure <span className="font-normal text-stone-500">(optional)</span></span>

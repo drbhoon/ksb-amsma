@@ -189,6 +189,10 @@ enum PortalRole {
   COMMITTEE
   ADMIN
   MEMBER
+  // Anyone who registered on the public site. Not an enrolled member: a
+  // visitor has signed in so the Association knows who is speaking, but holds
+  // no membership rights under the MoM.
+  VISITOR
 }
 
 model PortalUser {
@@ -204,6 +208,7 @@ model PortalUser {
   committeeMember       CommitteeMember?        @relation(fields: [committeeMemberId], references: [id], onDelete: SetNull)
   memberId              String?                 @unique
   member                Member?                 @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  visitorProfile        VisitorProfile?
   sessions              PortalSession[]
   loginChallenges       PortalLoginChallenge[]
   adminDecisions        MembershipApplication[] @relation("AdminDecisions")
@@ -523,4 +528,18 @@ model NewsletterSubscriber {
   subscribedAt   DateTime  @default(now())
   unsubscribedAt DateTime?
   source         String?
+}
+
+/// What a visitor told us when they registered on the public site.
+/// Kept apart from PortalUser so that registration details do not become
+/// nullable columns on every administrator and committee account.
+model VisitorProfile {
+  id           String     @id @default(cuid())
+  userId       String     @unique
+  user         PortalUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profession   String
+  organisation String?
+  interest     String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
 }

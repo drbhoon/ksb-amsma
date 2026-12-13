@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { PortalRole } from '@prisma/client';
 import { getCurrentPortalUser } from '@/lib/portal-auth';
 import { LogoutButton } from '@/components/portal/LogoutButton';
 import { PortalSidebar, type SidebarGroup } from '@/components/portal/PortalSidebar';
@@ -12,7 +13,7 @@ import { PortalSidebar, type SidebarGroup } from '@/components/portal/PortalSide
  * Here there is exactly one way out — "Back to public site" — and the left
  * sidebar lists only the sections this role may open.
  */
-function groupsFor(role: 'ADMIN' | 'COMMITTEE' | 'MEMBER'): SidebarGroup[] {
+function groupsFor(role: PortalRole): SidebarGroup[] {
   if (role === 'ADMIN') {
     return [
       {
@@ -62,6 +63,28 @@ function groupsFor(role: 'ADMIN' | 'COMMITTEE' | 'MEMBER'): SidebarGroup[] {
     ];
   }
 
+  if (role === 'VISITOR') {
+    // A registered visitor is not a member. They can read everything the
+    // public can read; the forum and the members' resources are not theirs
+    // yet, so this sidebar does not pretend otherwise.
+    return [
+      {
+        heading: 'My account',
+        items: [
+          { href: '/account', label: 'My details' },
+        ],
+      },
+      {
+        heading: 'Browse',
+        items: [
+          { href: '/blog', label: 'Blog', external: true },
+          { href: '/events', label: 'Events', external: true },
+          { href: '/membership', label: 'Become a member', external: true },
+        ],
+      },
+    ];
+  }
+
   return [
     {
       heading: 'Members’ area',
@@ -77,6 +100,7 @@ const roleLabel: Record<string, string> = {
   ADMIN: 'Administrator',
   COMMITTEE: 'Managing Committee',
   MEMBER: 'Member',
+  VISITOR: 'Registered visitor',
 };
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
@@ -88,7 +112,7 @@ export default async function PortalLayout({ children }: { children: React.React
   return (
     <div className="amsma-portal">
       <header className="amsma-portal-bar">
-        <Link href="/portal" className="amsma-portal-brand">
+        <Link href={user.role === 'VISITOR' ? '/account' : '/portal'} className="amsma-portal-brand">
           <img src="/assets/brand/AMSMA_QuarryStrata_Option3_Primary.svg" alt="" width="96" height="91" />
           <span>
             <strong>AMSMA</strong>

@@ -2,6 +2,7 @@
 
 import { useFormState, useFormStatus } from 'react-dom';
 import { createBlogPost } from '@/app/(portal)/portal/admin/blog/actions';
+import { CountedInput, CountedTextarea } from './fields';
 
 function SaveButton() {
   const { pending } = useFormStatus();
@@ -30,21 +31,11 @@ export function BlogPostForm({ authorName }: { authorName: string }) {
       {state.error && <p role="alert" className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{state.error}</p>}
       {state.ok && <p className="border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{state.ok}</p>}
 
-      <label className="grid gap-2">
-        <span className={label}>Title</span>
-        <input name="title" required minLength={3} maxLength={160} className={field} />
-      </label>
+      <CountedInput name="title" label="Title" required minLength={3} maxLength={160} />
 
-      <label className="grid gap-2">
-        <span className={label}>Summary <span className="font-normal text-stone-500">(optional)</span></span>
-        <textarea name="excerpt" rows={2} maxLength={400} className={field} placeholder="One or two lines shown on the Blog listing." />
-      </label>
+      <CountedTextarea name="excerpt" label="Summary" optional limit={400} rows={2} hint="One or two lines shown on the Blog listing." />
 
-      <label className="grid gap-2">
-        <span className={label}>Post</span>
-        <textarea name="body" rows={14} required minLength={40} maxLength={40000} className={field} placeholder="Leave a blank line between paragraphs." />
-        <span className="text-xs text-stone-500">Plain text. Leave a blank line between paragraphs.</span>
-      </label>
+      <CountedTextarea name="body" label="Post" required minLength={40} limit={40000} rows={14} hint="Plain text. Leave a blank line between paragraphs." />
 
       <label className="flex items-start gap-3 text-sm text-stone-700">
         <input type="checkbox" name="publish" defaultChecked className="mt-1 h-4 w-4" />

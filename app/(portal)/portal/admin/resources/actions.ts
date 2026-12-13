@@ -1,5 +1,7 @@
 'use server';
 
+import { formText } from '@/lib/form-text';
+
 import { revalidatePath } from 'next/cache';
 import { getCurrentPortalUser } from '@/lib/portal-auth';
 import { prisma } from '@/lib/db';
@@ -38,8 +40,8 @@ async function requireAdmin() {
 
 export async function createResource(_previous: ResourceActionState, formData: FormData): Promise<ResourceActionState> {
   const user = await requireAdmin();
-  const title = String(formData.get('title') || '').trim();
-  const description = String(formData.get('description') || '').trim();
+  const title = formText(formData.get('title'));
+  const description = formText(formData.get('description'));
   const requestedCategory = String(formData.get('category') || 'OTHER');
   const category = CATEGORIES.has(requestedCategory) ? requestedCategory : 'OTHER';
 

@@ -165,4 +165,4 @@
 }
 
 /* Sign-in state in the public header */
-.amsma-nav-account { font-weight: 700; color: #96501f !important; }
+.amsma-nav-account { font-weight: 700; color: #96501f !important; white-space: nowrap; }

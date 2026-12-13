@@ -1,5 +1,7 @@
 'use server';
 
+import { formText } from '@/lib/form-text';
+
 import { revalidatePath } from 'next/cache';
 import { getCurrentPortalUser } from '@/lib/portal-auth';
 import { prisma } from '@/lib/db';
@@ -20,10 +22,10 @@ function slugify(title: string): string {
 export async function createEvent(_previous: EventActionState, formData: FormData): Promise<EventActionState> {
   const user = await requireAdmin();
 
-  const title = String(formData.get('title') || '').trim();
-  const summary = String(formData.get('summary') || '').trim();
-  const description = String(formData.get('description') || '').trim();
-  const location = String(formData.get('location') || '').trim();
+  const title = formText(formData.get('title'));
+  const summary = formText(formData.get('summary'));
+  const description = formText(formData.get('description'));
+  const location = formText(formData.get('location'));
   const startRaw = String(formData.get('startDate') || '');
   const endRaw = String(formData.get('endDate') || '');
 

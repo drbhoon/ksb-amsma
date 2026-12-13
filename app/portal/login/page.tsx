@@ -28,9 +28,14 @@ export default async function PortalLoginPage() {
               which nothing on the site linked to. */}
           <Link href="/forum/login" className="membership-card p-6 transition hover:border-[#c9ad84] hover:bg-[#f8f2e7]">
             <h2 className="text-xl font-bold text-[#273d33]">Member Login</h2>
-            <p className="mt-2 text-sm leading-relaxed text-stone-600">For approved AMSMA members — the forum and members&apos; resources.</p>
+            <p className="mt-2 text-sm leading-relaxed text-stone-600">For approved AMSMA members and registered visitors.</p>
           </Link>
         </div>
+        <p className="mt-8 text-sm text-stone-600">
+          Not registered with AMSMA yet?{' '}
+          <Link href="/register" className="font-semibold text-[#96501f] hover:underline">Register here</Link>
+          {' '}— give your name and trade, confirm your email with a code, and you are signed in for a month.
+        </p>
       </div>
     </main><Footer /></>
   );

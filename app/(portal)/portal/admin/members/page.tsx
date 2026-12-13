@@ -30,9 +30,20 @@ export default async function AdminMembersPage({ searchParams }: { searchParams:
       { state: { contains: query, mode: 'insensitive' as const } },
     ] } : {}),
   };
-  const [members, allCommittee, memberCount] = await Promise.all([
+  const [members, allCommittee, visitors, memberCount] = await Promise.all([
     prisma.member.findMany({ where: memberWhere, orderBy: [{ status: 'asc' }, { organizationName: 'asc' }] }),
     prisma.committeeMember.findMany({ where: { isTest: false }, orderBy: { createdAt: 'asc' }, include: { portalUser: { select: { active: true, lastLoginAt: true } } } }),
+    prisma.portalUser.findMany({
+      where: {
+        role: 'VISITOR',
+        ...(query ? { OR: [
+          { name: { contains: query, mode: 'insensitive' } },
+          { email: { contains: query, mode: 'insensitive' } },
+        ] } : {}),
+      },
+      orderBy: { createdAt: 'desc' },
+      include: { visitorProfile: true },
+    }),
     prisma.member.count({ where: { status: { not: 'TERMINATED' } } }),
   ]);
 
@@ -84,6 +95,25 @@ export default async function AdminMembersPage({ searchParams }: { searchParams:
         <thead className="border-b border-stone-200 bg-[#f8f2e7] text-xs uppercase tracking-wide text-[#273d33]"><tr><th className="p-4">Name</th><th className="p-4">Role</th><th className="p-4">Professional title</th><th className="p-4">Email</th><th className="p-4">Portal access</th><th className="p-4">Last sign-in</th></tr></thead>
         <tbody>{committee.map((member) => <tr key={member.id} className="border-b border-stone-100 align-top last:border-0"><td className="p-4 font-bold text-[#273d33]">{member.name}</td><td className="p-4">{label(member.role)}</td><td className="p-4">{member.title}</td><td className="p-4"><a className="text-[#96501f] hover:underline" href={`mailto:${member.email}`}>{member.email}</a></td><td className="p-4">{member.portalUser?.active ? 'Active' : 'Inactive'}</td><td className="p-4">{member.portalUser?.lastLoginAt ? member.portalUser.lastLoginAt.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }) : 'Never'}</td></tr>)}</tbody>
       </table>}</div>
+    </section>
+
+    <section className="mt-12">
+      <div><p className="membership-kicker !text-[#96501f]">Registered visitors</p>
+        <h2 className="mt-2 text-2xl font-bold text-[#273d33]">{visitors.length} registered {visitors.length === 1 ? 'visitor' : 'visitors'}{query && <span className="font-normal text-stone-500"> matching “{query}”</span>}</h2>
+        <p className="mt-2 text-sm text-stone-600">People who registered on the public site. They are not members: registering only identifies them, and carries no rights under the Memorandum.</p></div>
+      <div className="membership-card mt-5 overflow-x-auto">{visitors.length === 0
+        ? <p className="p-7 text-stone-600">{query ? `No registered visitor matches “${query}”.` : 'Nobody has registered on the public site yet.'}</p>
+        : <table className="min-w-[1000px] w-full text-left text-sm">
+          <thead className="border-b border-stone-200 bg-[#f8f2e7] text-xs uppercase tracking-wide text-[#273d33]"><tr><th className="p-4">Name</th><th className="p-4">Profession</th><th className="p-4">Organisation</th><th className="p-4">Email</th><th className="p-4">Registered</th><th className="p-4">Last sign-in</th></tr></thead>
+          <tbody>{visitors.map((visitor) => <tr key={visitor.id} className="border-b border-stone-100 align-top last:border-0">
+            <td className="p-4 font-bold text-[#273d33]">{visitor.name}</td>
+            <td className="p-4">{visitor.visitorProfile?.profession || '—'}</td>
+            <td className="p-4">{visitor.visitorProfile?.organisation || '—'}</td>
+            <td className="p-4"><a className="text-[#96501f] hover:underline" href={`mailto:${visitor.email}`}>{visitor.email}</a></td>
+            <td className="p-4">{visitor.createdAt.toLocaleDateString('en-IN')}</td>
+            <td className="p-4">{visitor.lastLoginAt ? visitor.lastLoginAt.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }) : 'Never'}</td>
+          </tr>)}</tbody>
+        </table>}</div>
     </section>
   </div></div>;
 }

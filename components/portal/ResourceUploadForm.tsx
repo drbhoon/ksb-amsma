@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { createResource } from '@/app/(portal)/portal/admin/resources/actions';
+import { CountedInput, CountedTextarea } from './fields';
 
 function UploadButton() {
   const { pending } = useFormStatus();
@@ -31,10 +32,7 @@ export function ResourceUploadForm() {
       </div>
       {state.error && <p role="alert" className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{state.error}</p>}
       {state.ok && <p className="border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{state.ok}</p>}
-      <label className="grid gap-2">
-        <span className="text-sm font-bold text-[#273d33]">Document title</span>
-        <input name="title" required minLength={3} maxLength={160} className="border border-stone-300 bg-white px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#c9ad84]" />
-      </label>
+      <CountedInput name="title" label="Document title" required minLength={3} maxLength={160} />
       <label className="grid gap-2">
         <span className="text-sm font-bold text-[#273d33]">Category</span>
         <select name="category" value={category} onChange={(e) => setCategory(e.target.value)} className="border border-stone-300 bg-white px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#c9ad84]">
@@ -48,10 +46,7 @@ export function ResourceUploadForm() {
           <option value="OTHER">Other document</option>
         </select>
       </label>
-      <label className="grid gap-2">
-        <span className="text-sm font-bold text-[#273d33]">Summary <span className="font-normal text-stone-500">(optional)</span></span>
-        <textarea name="description" rows={3} maxLength={800} className="border border-stone-300 bg-white px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#c9ad84]" />
-      </label>
+      <CountedTextarea name="description" label="Summary" optional limit={800} rows={3} />
       {isVideo ? (
         <label className="grid gap-2">
           <span className="text-sm font-bold text-[#273d33]">Video link</span>

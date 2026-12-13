@@ -85,28 +85,50 @@ export async function createPortalLoginChallenge(
   return createChallengeForUser(user, nextValue);
 }
 
-/** A member account is created only after its owner requests forum access. */
+/**
+ * The member door, which also admits a registered visitor.
+ *
+ * An approved member may have no portal account yet - it is created the first
+ * time they ask for a code. Somebody who registered as a visitor and has
+ * since been admitted to membership is promoted here rather than being left
+ * on a visitor account for ever.
+ */
 export async function createForumLoginChallenge(emailValue: string, nextValue: string | undefined) {
   const email = normalizePortalEmail(emailValue);
   let user = await prisma.portalUser.findUnique({ where: { email } });
 
   if (user?.isTest || user?.active === false) return null;
-  if (user?.role === 'MEMBER' || !user) {
+
+  if (!user || user.role === 'MEMBER' || user.role === 'VISITOR') {
     const member = await prisma.member.findFirst({
       where: { email: { equals: email, mode: 'insensitive' }, status: 'ACTIVE', expiresAt: { gt: new Date() } },
       select: { id: true, contactName: true },
     });
-    if (!member) return null;
-    user = await prisma.portalUser.upsert({
-      where: { email },
-      create: { email, name: member.contactName, role: 'MEMBER', memberId: member.id },
-      update: { name: member.contactName, memberId: member.id },
-    });
+    if (member) {
+      user = await prisma.portalUser.upsert({
+        where: { email },
+        create: { email, name: member.contactName, role: 'MEMBER', memberId: member.id },
+        update: { name: member.contactName, memberId: member.id, role: 'MEMBER' },
+      });
+    } else if (!user) {
+      // Not a member and never registered: nothing to sign in to.
+      return null;
+    }
   }
 
-  if (!user || !['ADMIN', 'COMMITTEE', 'MEMBER'].includes(user.role)) return null;
+  if (!user) return null;
+  if (user.role === 'VISITOR') return createChallengeForUser(user, '/account');
+  if (!['ADMIN', 'COMMITTEE', 'MEMBER'].includes(user.role)) return null;
   const next = safePortalReturnPath(nextValue);
   return createChallengeForUser(user, next.startsWith('/forum') ? next : '/forum');
+}
+
+/** Used straight after registering, and by a visitor signing in again. */
+export async function createVisitorLoginChallenge(emailValue: string) {
+  const email = normalizePortalEmail(emailValue);
+  const user = await prisma.portalUser.findUnique({ where: { email } });
+  if (!user?.active || user.isTest) return null;
+  return createChallengeForUser(user, user.role === 'VISITOR' ? '/account' : '/portal');
 }
 
 export async function getReviewLoginIdentity(

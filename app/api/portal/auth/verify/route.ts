@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import type { PortalRole } from '@prisma/client';
 import { z } from 'zod';
 import { consumePortalLoginCode, consumePortalLoginCodeWithToken } from '@/lib/portal-login';
 import { createPortalSession } from '@/lib/portal-auth';
@@ -10,8 +11,11 @@ const codeSchema = z.object({
   code: z.string().regex(/^\d{6}$/),
 }).refine((value) => Boolean(value.email) !== Boolean(value.challengeToken));
 
-function destination(role: 'ADMIN' | 'COMMITTEE' | 'MEMBER', returnPath: string, isTest: boolean): string {
+function destination(role: PortalRole, returnPath: string, isTest: boolean): string {
   if (isTest) return returnPath.startsWith('/review/') || returnPath.startsWith('/forum') ? returnPath : '/portal/test';
+  // A visitor has registered, not joined: the forum and the members' area are
+  // not open to them, so they land on their own details page.
+  if (role === 'VISITOR') return '/account';
   if (role === 'MEMBER') return returnPath.startsWith('/forum') ? returnPath : '/forum';
   if (returnPath && returnPath !== '/portal') return returnPath;
   return role === 'ADMIN' ? '/portal/admin' : '/portal';
