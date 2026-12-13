@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { consumePortalLoginCode, consumePortalLoginCodeWithToken } from '@/lib/portal-login';
 import { createPortalSession } from '@/lib/portal-auth';
 import { recordAudit } from '@/lib/audit';
+import { memberDoorAllows } from '@/lib/portal-paths';
 
 const codeSchema = z.object({
   email: z.string().email().max(254).optional(),
@@ -18,7 +19,7 @@ function destination(role: PortalRole, returnPath: string, isTest: boolean): str
   if (role === 'VISITOR') return '/account';
   // A member who came from the forum goes back to it; otherwise they land
   // on their own dashboard, which did not exist before.
-  if (role === 'MEMBER') return returnPath.startsWith('/forum') || returnPath === '/resources' || returnPath === '/account' ? returnPath : '/account';
+  if (role === 'MEMBER') return memberDoorAllows(returnPath) ? returnPath : '/account';
   if (returnPath && returnPath !== '/portal') return returnPath;
   return role === 'ADMIN' ? '/portal/admin' : '/portal';
 }

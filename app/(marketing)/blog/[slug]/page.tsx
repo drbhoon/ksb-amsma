@@ -19,7 +19,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   });
 
   // Drafts stay invisible to the public even if the URL is known.
-  if (!post || !post.isPublished) notFound();
+  if (!post || post.status !== 'PUBLISHED') notFound();
 
   return (
     <>

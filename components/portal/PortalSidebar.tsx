@@ -1,9 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 
-export type SidebarItem = { href: string; label: string; external?: boolean };
+export type SidebarItem = {
+  href: string;
+  label: string;
+  external?: boolean;
+  /** A count worth noticing, such as the number of submissions waiting. */
+  badge?: number;
+};
 export type SidebarGroup = { heading: string; items: SidebarItem[] };
 
 /**
@@ -16,11 +22,21 @@ export type SidebarGroup = { heading: string; items: SidebarItem[] };
  */
 export function PortalSidebar({ groups }: { groups: SidebarGroup[] }) {
   const pathname = usePathname();
+  const search = useSearchParams();
 
-  const isCurrent = (href: string) =>
-    href === '/portal' || href === '/portal/admin'
+  const isCurrent = (href: string) => {
+    // Contribute uses one page with ?what=…, so the query decides which of
+    // its entries is the current one.
+    const [path, query] = href.split('?');
+    if (query) {
+      const want = new URLSearchParams(query).get('what');
+      return pathname === path && (search.get('what') ?? 'resource') === want;
+    }
+    if (pathname === '/portal/submit' && path === '/portal/submit') return true;
+    return href === '/portal' || href === '/portal/admin'
       ? pathname === href
       : pathname === href || pathname.startsWith(`${href}/`);
+  };
 
   return (
     <nav className="amsma-portal-nav" aria-label="Portal sections">
@@ -37,6 +53,9 @@ export function PortalSidebar({ groups }: { groups: SidebarGroup[] }) {
                 >
                   {item.label}
                   {item.external && <span aria-hidden="true"> ↗</span>}
+                  {typeof item.badge === 'number' && item.badge > 0 && (
+                    <span className="amsma-portal-badge" aria-label={`${item.badge} waiting`}>{item.badge}</span>
+                  )}
                 </Link>
               </li>
             ))}

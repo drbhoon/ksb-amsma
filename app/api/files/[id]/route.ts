@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getResourceAccess } from '@/lib/member-access';
+import { getCurrentPortalUser } from '@/lib/portal-auth';
 
 /**
  * Serve an uploaded document.
@@ -8,11 +9,18 @@ import { getResourceAccess } from '@/lib/member-access';
  * Every reference to a stored file goes through this route, so if the bytes
  * ever move to object storage only this file changes.
  *
- * A file attached to a publication is a Resources-library document, and the
- * library is now members-only: gating the page but leaving the PDF on an open
- * URL would mean anyone who was ever sent a link keeps it for good, and search
- * engines index the files. Event brochures and blog cover images belong to
- * public pages and stay public.
+ * Who may read a file is decided by what the file is attached to, not by the
+ * file itself:
+ *
+ *   - a Resources-library document  -> members, committee and admins only
+ *   - an award on the public page   -> anyone
+ *   - an event brochure             -> anyone
+ *   - anything still awaiting       -> the admin reviewing it, and no one else
+ *   - anything else (applications)  -> unchanged
+ *
+ * The awaiting case matters: before this, a member could upload a document,
+ * and its PDF was on an open URL the moment it was uploaded - before anyone
+ * had agreed to publish it.
  *
  * PDFs and images render inline; everything else downloads, so a .docx does not
  * dump binary into the browser window.
@@ -23,14 +31,37 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
   const file = await prisma.storedFile.findUnique({
     where: { id },
-    include: { publications: { select: { id: true }, take: 1 } },
+    include: {
+      publications: { select: { status: true }, take: 1 },
+      awards: { select: { status: true }, take: 1 },
+      eventAttachments: { select: { status: true }, take: 1 },
+    },
   });
   if (!file) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
-  const isLibraryDocument = file.publications.length > 0;
-  if (isLibraryDocument && !(await getResourceAccess())) {
+  const publication = file.publications[0];
+  const award = file.awards[0];
+  const event = file.eventAttachments[0];
+  const owner = publication ?? award ?? event;
+
+  // Only an approved item is readable by the people its page is for.
+  const live = !owner || owner.status === 'PUBLISHED';
+  const membersOnly = Boolean(publication);
+
+  let allowed: boolean;
+  if (!live) {
+    // Still waiting, hidden or turned down: the admin reviewing it, only.
+    const user = await getCurrentPortalUser();
+    allowed = Boolean(user && user.role === 'ADMIN' && !user.isTest);
+  } else if (membersOnly) {
+    allowed = Boolean(await getResourceAccess());
+  } else {
+    allowed = true;
+  }
+
+  if (!allowed) {
     // 404 rather than 403: whether a particular document exists is itself
-    // something the library does not tell people who cannot open it.
+    // something these pages do not tell people who cannot open it.
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
 
@@ -38,18 +69,17 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   // Quote the filename and strip quotes/newlines so a crafted name cannot
   // inject extra header directives.
   const safeName = file.filename.replace(/["\r\n]/g, '');
+  const isPublic = live && !membersOnly;
 
   return new NextResponse(new Uint8Array(file.data), {
     headers: {
       'Content-Type': file.mimeType,
       'Content-Length': String(file.sizeBytes),
       'Content-Disposition': `${disposition}; filename="${safeName}"`,
-      // A members-only document must never sit in a shared cache, or the next
+      // A restricted document must never sit in a shared cache, or the next
       // anonymous reader is handed it. Public files stay immutable: the id is
       // content-addressed by row and never reused.
-      'Cache-Control': isLibraryDocument
-        ? 'private, no-store'
-        : 'public, max-age=31536000, immutable',
+      'Cache-Control': isPublic ? 'public, max-age=31536000, immutable' : 'private, no-store',
     },
   });
 }

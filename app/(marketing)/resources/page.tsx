@@ -73,7 +73,7 @@ export default async function ResourcesPage() {
     // A video resource has no stored file, so filtering on the file relation
     // alone would hide every one of them.
     where: {
-      isPublished: true,
+      status: 'PUBLISHED',
       OR: [{ file: { mimeType: 'application/pdf' } }, { videoUrl: { not: null } }],
     },
     orderBy: { publishedAt: 'desc' },

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getForumAccess } from '@/lib/forum';
+import { memberDoorAllows } from '@/lib/portal-paths';
 import { safePortalReturnPath } from '@/lib/portal-auth';
 import { EmailLoginForm } from '@/components/portal/EmailLoginForm';
 
@@ -14,11 +15,7 @@ export default async function ForumLoginPage({ searchParams }: { searchParams: P
   // library, not only the forum, so it must honour where the person was
   // actually going. It used to force every sign-in to /forum, which sent a
   // member who had asked for their own dashboard to the wrong place.
-  const allowed = ['/account', '/resources'];
-  const destination =
-    (nextPath.startsWith('/forum') && nextPath !== '/forum/login') || allowed.includes(nextPath)
-      ? nextPath
-      : '/forum';
+  const destination = memberDoorAllows(nextPath) ? nextPath : '/forum';
   if (await getForumAccess()) redirect(destination);
 
   return (

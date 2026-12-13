@@ -63,10 +63,10 @@ export default async function AdminEventsPage() {
                         <h3 className="mt-1 font-bold text-[#273d33]">{item.title}</h3>
                         <p className="mt-1 break-words text-xs text-stone-500">{item.location}</p>
                       </div>
-                      <span className={item.isPublic
+                      <span className={item.status === 'PUBLISHED'
                         ? 'rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800'
                         : 'rounded-full bg-stone-200 px-3 py-1 text-xs font-bold text-stone-600'}>
-                        {item.isPublic ? 'Public' : 'Hidden'}
+                        {item.status === 'PUBLISHED' ? 'Public' : 'Hidden'}
                       </span>
                     </div>
 
@@ -88,7 +88,7 @@ export default async function AdminEventsPage() {
                     <EventActions
                       id={item.id}
                       title={item.title}
-                      isPublic={item.isPublic}
+                      isPublic={item.status === 'PUBLISHED'}
                       toggleAction={toggleEvent}
                       deleteAction={deleteEvent}
                     />

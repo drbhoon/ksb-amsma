@@ -166,3 +166,18 @@
 
 /* Sign-in state in the public header */
 .amsma-nav-account { font-weight: 700; color: #96501f !important; white-space: nowrap; }
+
+/* A count beside a sidebar entry — used for submissions waiting for approval. */
+.amsma-portal-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  min-width: 1.35rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: #96501f;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.35rem;
+  text-align: center;
+}

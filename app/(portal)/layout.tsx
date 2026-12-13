@@ -4,6 +4,21 @@ import { getCurrentPortalUser } from '@/lib/portal-auth';
 import { getResourceAccess } from '@/lib/member-access';
 import { LogoutButton } from '@/components/portal/LogoutButton';
 import { PortalSidebar, type SidebarGroup } from '@/components/portal/PortalSidebar';
+import { countPending } from '@/lib/approvals';
+
+/**
+ * Contribute is one page with ?what=…, so each thing a member may send in
+ * gets its own sidebar entry rather than a row of tabs in the page body.
+ */
+const CONTRIBUTE: SidebarGroup = {
+  heading: 'Contribute',
+  items: [
+    { href: '/portal/submit?what=resource', label: 'Resource document' },
+    { href: '/portal/submit?what=award', label: 'Award' },
+    { href: '/portal/submit?what=event', label: 'Event' },
+    { href: '/portal/submit?what=blog', label: 'Blog post' },
+  ],
+};
 
 /**
  * The signed-in area has its own shell. It deliberately does NOT use the
@@ -14,7 +29,7 @@ import { PortalSidebar, type SidebarGroup } from '@/components/portal/PortalSide
  * Here there is exactly one way out — "Back to public site" — and the left
  * sidebar lists only the sections this role may open.
  */
-function groupsFor(role: PortalRole, libraryOpen = true): SidebarGroup[] {
+function groupsFor(role: PortalRole, libraryOpen = true, waiting = 0): SidebarGroup[] {
   if (role === 'ADMIN') {
     return [
       {
@@ -22,12 +37,14 @@ function groupsFor(role: PortalRole, libraryOpen = true): SidebarGroup[] {
         items: [
           { href: '/portal/admin', label: 'Applications' },
           { href: '/portal/admin/members', label: 'Approved members' },
+          { href: '/portal/admin/approvals', label: 'Approvals', badge: waiting },
         ],
       },
       {
         heading: 'Content',
         items: [
           { href: '/portal/admin/resources', label: 'Resources' },
+          { href: '/portal/admin/awards', label: 'Awards' },
           { href: '/portal/admin/events', label: 'Events' },
           { href: '/portal/admin/blog', label: 'Blog' },
           { href: '/portal/admin/forum', label: 'Forum moderation' },
@@ -54,6 +71,7 @@ function groupsFor(role: PortalRole, libraryOpen = true): SidebarGroup[] {
           { href: '/portal/admin/blog', label: 'Write a blog post' },
         ],
       },
+      CONTRIBUTE,
       {
         heading: 'Members’ area',
         items: [
@@ -80,6 +98,7 @@ function groupsFor(role: PortalRole, libraryOpen = true): SidebarGroup[] {
         items: [
           { href: '/blog', label: 'Blog', external: true },
           { href: '/events', label: 'Events', external: true },
+          { href: '/awards', label: 'Awards', external: true },
           { href: '/membership', label: 'Become a member', external: true },
         ],
       },
@@ -96,6 +115,7 @@ function groupsFor(role: PortalRole, libraryOpen = true): SidebarGroup[] {
         { href: '/account', label: 'My membership' },
       ],
     },
+    ...(libraryOpen ? [CONTRIBUTE] : []),
     {
       heading: libraryOpen ? 'Members’ area' : 'Browse',
       items: [
@@ -106,6 +126,7 @@ function groupsFor(role: PortalRole, libraryOpen = true): SidebarGroup[] {
             ]
           : []),
         { href: '/events', label: 'Events', external: true },
+        { href: '/awards', label: 'Awards', external: true },
       ],
     },
   ];
@@ -125,6 +146,8 @@ export default async function PortalLayout({ children }: { children: React.React
   if (!user) return <>{children}</>;
 
   const libraryOpen = user.role !== 'MEMBER' || Boolean(await getResourceAccess());
+  // Only an admin acts on the queue, so only an admin pays for the count.
+  const waiting = user.role === 'ADMIN' ? await countPending() : 0;
 
   return (
     <div className="amsma-portal">
@@ -145,7 +168,7 @@ export default async function PortalLayout({ children }: { children: React.React
 
       <div className="amsma-portal-body">
         <aside className="amsma-portal-aside">
-          <PortalSidebar groups={groupsFor(user.role, libraryOpen)} />
+          <PortalSidebar groups={groupsFor(user.role, libraryOpen, waiting)} />
         </aside>
         <main className="amsma-portal-main">{children}</main>
       </div>

@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import type { PortalRole } from '@prisma/client';
 import { prisma } from './db';
+import { memberDoorAllows } from './portal-paths';
 import { generateToken } from './tokens';
 import { safePortalReturnPath } from './portal-auth';
 
@@ -121,7 +122,7 @@ export async function createForumLoginChallenge(emailValue: string, nextValue: s
   if (!['ADMIN', 'COMMITTEE', 'MEMBER'].includes(user.role)) return null;
   const next = safePortalReturnPath(nextValue);
   // The member door also leads to the dashboard and the library.
-  const permitted = next.startsWith('/forum') || next === '/account' || next === '/resources';
+  const permitted = memberDoorAllows(next);
   return createChallengeForUser(user, permitted ? next : '/account');
 }
 

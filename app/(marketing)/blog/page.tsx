@@ -9,7 +9,7 @@ export const metadata = {
 
 export default async function BlogIndex() {
   const posts = await prisma.blogPost.findMany({
-    where: { isPublished: true },
+    where: { status: 'PUBLISHED' },
     orderBy: { publishedAt: 'desc' },
     include: { coverImage: { select: { id: true } } },
   });

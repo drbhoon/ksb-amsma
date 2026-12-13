@@ -15,7 +15,7 @@ function formatRange(start: Date, end: Date) {
 export default async function EventsPage() {
   const now = new Date();
   const events = await prisma.event.findMany({
-    where: { isPublic: true },
+    where: { status: 'PUBLISHED' },
     orderBy: { startDate: 'desc' },
     include: { attachment: { select: { id: true, filename: true } } },
   });

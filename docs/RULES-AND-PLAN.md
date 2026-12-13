@@ -135,10 +135,10 @@ do it in stages, each one testable:
 
 | Stage | Contents |
 |---|---|
-| 1 | Signed-in shell + left sidebar + sign-in links + member door. Fixes the navigation trap. |
-| 2 | Member dashboard; Resources becomes members-only. |
-| 3 | Approvals queue; member and committee submission forms for resources, events and blog. |
-| 4 | Registered visitor accounts; public forum space; blog comments. |
+| 1 | **Done, live.** Signed-in shell + left sidebar + sign-in links + member door. Fixes the navigation trap. |
+| 2 | **Done, live.** Member dashboard; Resources becomes members-only. |
+| 3 | **Done.** Approvals queue; member and committee submission forms for resources, events and blog; plus the public **Awards** section (added 13 Dec at your request). |
+| 4 | Public forum space; blog comments. (Registered visitor accounts were brought forward and are already live.) |
 | 5 | Committee page from the database; the three small corrections in §4.4. |
 
 Stage 1 alone removes the problem that has been costing you time.
@@ -148,3 +148,52 @@ Stage 1 alone removes the problem that has been costing you time.
 Razorpay stays on hold and test payments stay on. The Schedule C approval
 workflow — sponsor, committee vote, quorum of 5 of 9 — is unchanged. The public
 pages' design is unchanged.
+
+## 7. Stage 3, as built — 13 December 2026
+
+**Awards.** A public `/awards` page, built as a copy of Resources: a title,
+a summary, a category, and either a PDF upload or a YouTube/Vimeo link. It
+takes the slot in the public navigation that Resources left when the library
+became a members' benefit. The upload form is literally the same component as
+the Resources one, so the two cannot drift apart.
+
+Award categories are: award announcement, nomination form, winners, citation,
+photographs, video, other document. Say the word if you want that list changed.
+
+**Who may contribute what.**
+
+| | Resource | Award | Event | Blog post |
+|---|---|---|---|---|
+| Admin | publishes | publishes | publishes | publishes |
+| Committee | **waits** | **waits** | **waits** | publishes |
+| Member | **waits** | **waits** | **waits** | **waits** |
+| Registered visitor | — | — | — | — |
+
+This follows your rule of 13 December: a committee member writes freely and
+needs approval only for an upload. A member in good standing may send all four;
+a lapsed member may send none, which matches the library and forum already
+being closed to them.
+
+**The queue.** `/portal/admin/approvals` lists everything waiting, oldest
+first, with who sent it, when, the text, and a link to read the attached file.
+Approve publishes it and dates it from the moment of release. Reject asks for
+a reason before it will go through, and the member is shown that reason beside
+their submission. A count sits beside Approvals in the sidebar.
+
+**Contributors see where things stand.** `/portal/submit` lists everything
+they have sent with its status — waiting, published, or not accepted with the
+reason.
+
+**Two faults found while testing and fixed.**
+
+1. An uploaded file was readable on an open URL the moment it was uploaded,
+   before anyone had agreed to publish it. The file route now decides from
+   what the file is attached to: a waiting item's file is readable only by the
+   admin reviewing it.
+2. Signing in through the member door and asking for a members' page sent the
+   person somewhere else, because the list of permitted destinations was
+   written out in three places and only two had been updated. It is now in one
+   place, `lib/portal-paths.ts`.
+
+**Also corrected:** the forms now clear only after a *successful* submission,
+never after an error — a second click used to create a duplicate.

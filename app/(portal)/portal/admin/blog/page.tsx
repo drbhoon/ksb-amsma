@@ -59,17 +59,17 @@ export default async function AdminBlogPage() {
                           {isAdmin && (post.authorUser?.name || post.author) ? ` · ${post.authorUser?.name ?? post.author}` : ''}
                         </p>
                         <h3 className="mt-1 font-bold text-[#273d33]">
-                          {post.isPublished ? (
+                          {post.status === 'PUBLISHED' ? (
                             <a href={`/blog/${post.slug}`} target="_blank" rel="noopener noreferrer" className="hover:underline">
                               {post.title}
                             </a>
                           ) : post.title}
                         </h3>
                       </div>
-                      <span className={post.isPublished
+                      <span className={post.status === 'PUBLISHED'
                         ? 'rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800'
                         : 'rounded-full bg-stone-200 px-3 py-1 text-xs font-bold text-stone-600'}>
-                        {post.isPublished ? 'Published' : 'Draft'}
+                        {post.status === 'PUBLISHED' ? 'Published' : 'Draft'}
                       </span>
                     </div>
 
@@ -78,7 +78,7 @@ export default async function AdminBlogPage() {
                     <BlogActions
                       id={post.id}
                       title={post.title}
-                      isPublished={post.isPublished}
+                      isPublished={post.status === 'PUBLISHED'}
                       toggleAction={toggleBlogPost}
                       deleteAction={deleteBlogPost}
                     />

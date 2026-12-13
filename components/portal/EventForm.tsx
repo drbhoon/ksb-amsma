@@ -1,30 +1,55 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
+
 import { useFormState, useFormStatus } from 'react-dom';
 import { createEvent } from '@/app/(portal)/portal/admin/events/actions';
 import { CountedInput, CountedTextarea } from './fields';
 
-function SaveButton() {
+function SaveButton({ held }: { held: boolean }) {
   const { pending } = useFormStatus();
   return (
     <button type="submit" disabled={pending} className="btn-primary disabled:opacity-50">
-      {pending ? 'Saving…' : 'Publish event'}
+      {pending ? 'Saving…' : held ? 'Send for approval' : 'Publish event'}
     </button>
   );
 }
 
-export function EventForm() {
+/**
+ * Clear the form after a SUCCESSFUL submission, and only then.
+ *
+ * Re-keying remounts the fields, which resets both the counted inputs and
+ * the native file input, so a second click cannot send a duplicate. It must
+ * never fire on an error: wiping what someone had typed because the server
+ * rejected it is the very fault this form was built to cure.
+ */
+function useResetOnSuccess(state: { ok?: string }) {
+  const [formKey, setFormKey] = useState(0);
+  const handled = useRef<unknown>(null);
+  useEffect(() => {
+    if (state.ok && handled.current !== state) {
+      handled.current = state;
+      setFormKey((k) => k + 1);
+    }
+  }, [state]);
+  return formKey;
+}
+
+export function EventForm({ held = false }: { held?: boolean } = {}) {
   const [state, action] = useFormState(createEvent, {});
+  const formKey = useResetOnSuccess(state);
   const field = 'border border-stone-300 bg-white px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#c9ad84]';
   const label = 'text-sm font-bold text-[#273d33]';
 
   return (
-    <form action={action} className="membership-card grid gap-5 p-5 sm:p-7">
+    <form key={formKey} action={action} className="membership-card grid gap-5 p-5 sm:p-7">
       <div>
         <p className="membership-kicker !text-[#96501f]">New event</p>
         <h2 className="mt-2 text-2xl font-bold text-[#273d33]">Announce a meet</h2>
         <p className="mt-2 text-sm leading-relaxed text-stone-600">
-          It appears on the public Events page immediately, under Upcoming or Past by its dates.
+          {held
+            ? 'Once the Secretariat releases it, it appears on the public Events page under Upcoming or Past by its dates.'
+            : 'It appears on the public Events page immediately, under Upcoming or Past by its dates.'}
         </p>
       </div>
 
@@ -57,7 +82,7 @@ export function EventForm() {
         <span className="text-xs text-stone-500">PDF only. Maximum 15 MB.</span>
       </label>
 
-      <div><SaveButton /></div>
+      <div><SaveButton held={held} /></div>
     </form>
   );
 }

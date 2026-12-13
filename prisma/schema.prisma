@@ -216,6 +216,14 @@ model PortalUser {
   forumTopics           ForumTopic[]
   forumPosts            ForumPost[]
   blogPosts             BlogPost[]              @relation("BlogAuthor")
+  submittedPublications Publication[]           @relation("PublicationSubmitter")
+  reviewedPublications  Publication[]           @relation("PublicationReviewer")
+  submittedBlogPosts    BlogPost[]              @relation("BlogSubmitter")
+  reviewedBlogPosts     BlogPost[]              @relation("BlogReviewer")
+  submittedEvents       Event[]                 @relation("EventSubmitter")
+  reviewedEvents        Event[]                 @relation("EventReviewer")
+  submittedAwards       Award[]                 @relation("AwardSubmitter")
+  reviewedAwards        Award[]                 @relation("AwardReviewer")
   createdAt             DateTime                @default(now())
   updatedAt             DateTime                @updatedAt
   lastLoginAt           DateTime?
@@ -351,20 +359,27 @@ model ForumPost {
 // ============================================================
 
 model Event {
-  id            String   @id @default(cuid())
-  slug          String   @unique
+  id            String        @id @default(cuid())
+  slug          String        @unique
   title         String
   // summary is the one-or-two-line blurb on the listing; description is the
   // full detail shown on the event itself.
-  summary       String?  @db.Text
-  description   String   @db.Text
+  summary       String?       @db.Text
+  description   String        @db.Text
   location      String
   startDate     DateTime
   endDate       DateTime
   capacity      Int?
   priceInPaise  Int?
-  isPublic      Boolean  @default(true)
+  status        ContentStatus @default(PUBLISHED)
   coverImageUrl String?
+
+  submittedById String?
+  submittedBy   PortalUser? @relation("EventSubmitter", fields: [submittedById], references: [id], onDelete: SetNull)
+  reviewedById  String?
+  reviewedBy    PortalUser? @relation("EventReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt    DateTime?
+  reviewNote    String?     @db.Text
 
   // Optional circular / agenda / notice attached to the event
   attachmentId String?
@@ -407,6 +422,29 @@ model EventRegistration {
 // CONTENT (Phase 5 — placeholder)
 // ============================================================
 
+/// Where a piece of content stands.
+///
+/// It replaces the isPublished / isPublic booleans, which could not tell a
+/// draft apart from something a member had submitted and was waiting on. An
+/// admin's own upload goes straight to PUBLISHED; a member's or a committee
+/// member's waits at PENDING until an admin releases it.
+enum ContentStatus {
+  DRAFT
+  PENDING
+  PUBLISHED
+  REJECTED
+}
+
+enum AwardCategory {
+  ANNOUNCEMENT
+  NOMINATION_FORM
+  WINNERS
+  CITATION
+  PHOTOGRAPH
+  VIDEO
+  OTHER
+}
+
 enum PublicationCategory {
   ARTICLE
   EBOOK
@@ -433,15 +471,22 @@ model Publication {
 
   videoUrl String?
 
-  publishedAt   DateTime @default(now())
-  isPublished   Boolean  @default(true)
-  downloadCount Int      @default(0)
+  publishedAt   DateTime      @default(now())
+  status        ContentStatus @default(PUBLISHED)
+  downloadCount Int           @default(0)
+
+  submittedById String?
+  submittedBy   PortalUser? @relation("PublicationSubmitter", fields: [submittedById], references: [id], onDelete: SetNull)
+  reviewedById  String?
+  reviewedBy    PortalUser? @relation("PublicationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt    DateTime?
+  reviewNote    String?     @db.Text
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([category, publishedAt])
-  @@index([isPublished, publishedAt])
+  @@index([status, publishedAt])
 }
 
 // ============================================================
@@ -464,13 +509,20 @@ model BlogPost {
   coverImageId String?
   coverImage   StoredFile? @relation("BlogCover", fields: [coverImageId], references: [id])
 
-  publishedAt DateTime @default(now())
-  isPublished Boolean  @default(false)
+  publishedAt DateTime      @default(now())
+  status      ContentStatus @default(DRAFT)
+
+  submittedById String?
+  submittedBy   PortalUser? @relation("BlogSubmitter", fields: [submittedById], references: [id], onDelete: SetNull)
+  reviewedById  String?
+  reviewedBy    PortalUser? @relation("BlogReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt    DateTime?
+  reviewNote    String?     @db.Text
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([isPublished, publishedAt])
+  @@index([status, publishedAt])
 }
 
 // ============================================================
@@ -499,6 +551,7 @@ model StoredFile {
   createdAt  DateTime @default(now())
 
   publications     Publication[] @relation("PublicationFile")
+  awards           Award[]       @relation("AwardFile")
   blogCovers       BlogPost[]    @relation("BlogCover")
   eventAttachments Event[]       @relation("EventAttachment")
 }
@@ -542,4 +595,36 @@ model VisitorProfile {
   interest     String?
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
+}
+
+/// An award notice, nomination form, citation, photograph or video.
+///
+/// Deliberately the same shape as Publication: Resources became a members'
+/// benefit, and Awards takes the public slot with the same upload - a PDF or
+/// a hosted video link, a title and a summary.
+model Award {
+  id          String        @id @default(cuid())
+  title       String
+  description String?       @db.Text
+  category    AwardCategory @default(OTHER)
+
+  fileId String?
+  file   StoredFile? @relation("AwardFile", fields: [fileId], references: [id], onDelete: Restrict)
+
+  videoUrl String?
+
+  publishedAt DateTime      @default(now())
+  status      ContentStatus @default(PUBLISHED)
+
+  submittedById String?
+  submittedBy   PortalUser? @relation("AwardSubmitter", fields: [submittedById], references: [id], onDelete: SetNull)
+  reviewedById  String?
+  reviewedBy    PortalUser? @relation("AwardReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt    DateTime?
+  reviewNote    String?     @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, publishedAt])
 }

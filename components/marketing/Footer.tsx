@@ -7,7 +7,7 @@ export function Footer() {
           <p className="amsma-footer-tag">Knowledge, standards and responsible practice for the aggregate and M sand sector.</p>
         </div>
         <nav className="amsma-footer-nav" aria-label="Footer navigation">
-          <Link href="/">Home</Link><Link href="/about">About</Link><Link href="/committee">Committee</Link><Link href="/forum">Forum</Link><Link href="/membership">Membership</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link><Link href="/portal/login">Login</Link>
+          <Link href="/">Home</Link><Link href="/about">About</Link><Link href="/committee">Committee</Link><Link href="/awards">Awards</Link><Link href="/forum">Forum</Link><Link href="/membership">Membership</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link><Link href="/portal/login">Login</Link>
         </nav>
         <div className="amsma-footer-contact"><p>Flat No. 1609, Panchmukhi SRA CHS</p><p>Mumbai 400 078, Maharashtra, India</p><p><a href="mailto:amsma2026@gmail.com">amsma2026@gmail.com</a></p></div>
       </div>

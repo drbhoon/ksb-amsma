@@ -54,8 +54,8 @@ export default async function AdminResourcesPage() {
                           {item.file ? `${item.file.filename} · ${formatBytes(item.file.sizeBytes)}` : 'Linked video · no storage used'}
                         </p>
                       </div>
-                      <span className={item.isPublished ? 'rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800' : 'rounded-full bg-stone-200 px-3 py-1 text-xs font-bold text-stone-600'}>
-                        {item.isPublished ? 'Public' : 'Hidden'}
+                      <span className={item.status === 'PUBLISHED' ? 'rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800' : 'rounded-full bg-stone-200 px-3 py-1 text-xs font-bold text-stone-600'}>
+                        {item.status === 'PUBLISHED' ? 'Public' : 'Hidden'}
                       </span>
                     </div>
                     {item.description && <p className="mt-3 text-sm leading-relaxed text-stone-600">{item.description}</p>}
@@ -69,7 +69,7 @@ export default async function AdminResourcesPage() {
                     <ResourceActions
                       id={item.id}
                       title={item.title}
-                      isPublished={item.isPublished}
+                      isPublished={item.status === 'PUBLISHED'}
                       toggleAction={toggleResource}
                       deleteAction={deleteResource}
                     />

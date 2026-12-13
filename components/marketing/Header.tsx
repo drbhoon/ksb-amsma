@@ -9,7 +9,9 @@ const NAV_LINKS = [
   { href: '/#responsible-extraction', label: 'Our Work' },
   { href: '/committee', label: 'Committee' },
   // Resources left the public navigation when the library became a
-  // membership benefit. Members reach it from their own area.
+  // membership benefit; Awards takes its place. Members reach Resources
+  // from their own area.
+  { href: '/awards', label: 'Awards' },
   { href: '/forum', label: 'Forum' },
   { href: '/events', label: 'Events' },
   { href: '/blog', label: 'Blog' },

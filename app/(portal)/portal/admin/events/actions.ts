@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { getCurrentPortalUser } from '@/lib/portal-auth';
 import { prisma } from '@/lib/db';
 import { storePdfUpload } from '@/lib/uploads';
+import { statusForNew } from '@/lib/contributions';
 
 export type EventActionState = { error?: string; ok?: string };
 
@@ -15,12 +16,21 @@ async function requireAdmin() {
   return user;
 }
 
+/** Members and committee members may announce an event; an admin releases it. */
+async function requireContributor() {
+  const user = await getCurrentPortalUser();
+  if (!user || user.isTest) throw new Error('Sign in first.');
+  if (!['ADMIN', 'COMMITTEE', 'MEMBER'].includes(user.role)) throw new Error('You cannot add events.');
+  return user;
+}
+
 function slugify(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'event';
 }
 
 export async function createEvent(_previous: EventActionState, formData: FormData): Promise<EventActionState> {
-  const user = await requireAdmin();
+  const user = await requireContributor();
+  const status = statusForNew(user.role, 'EVENT');
 
   const title = formText(formData.get('title'));
   const summary = formText(formData.get('summary'));
@@ -67,7 +77,8 @@ export async function createEvent(_previous: EventActionState, formData: FormDat
         startDate,
         endDate,
         attachmentId,
-        isPublic: true,
+        status,
+        submittedById: user.id,
       },
     });
   } catch (error) {
@@ -77,15 +88,21 @@ export async function createEvent(_previous: EventActionState, formData: FormDat
 
   revalidatePath('/events');
   revalidatePath('/portal/admin/events');
-  return { ok: `“${title}” is now on the public Events page.` };
+  revalidatePath('/portal/admin/approvals');
+  revalidatePath('/portal/submit');
+  return {
+    ok: status === 'PUBLISHED'
+      ? `“${title}” is now on the public Events page.`
+      : `“${title}” has gone to the Secretariat for approval.`,
+  };
 }
 
 export async function toggleEvent(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get('id') || '');
-  const item = await prisma.event.findUnique({ where: { id }, select: { isPublic: true } });
+  const item = await prisma.event.findUnique({ where: { id }, select: { status: true } });
   if (!item) return;
-  await prisma.event.update({ where: { id }, data: { isPublic: !item.isPublic } });
+  await prisma.event.update({ where: { id }, data: { status: item.status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED' } });
   revalidatePath('/events');
   revalidatePath('/portal/admin/events');
 }
