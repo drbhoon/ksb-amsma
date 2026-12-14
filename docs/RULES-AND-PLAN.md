@@ -337,3 +337,38 @@ Two further things came out of running the real versions:
 **The rule this leaves behind: run `npm ci` before testing, and check the
 versions actually loaded.** A warning from the build about the lockfile means
 the local tree does not match what production will run.
+
+## 11. Admin rights did not survive a deploy — 14 December 2026
+
+Dr Bhoon gave Dr Ramesh M. Bhatawdekar admin rights at
+`/portal/admin/access` and found them gone. Two separate faults in the boot
+seed, both reproduced against a real database:
+
+1. **The cause he saw.** The seed wrote `role: 'COMMITTEE'` over every
+   committee member's portal account on every boot, so the promotion was
+   undone by the next deploy. He could still sign in; the admin menu had
+   gone. Fixed in Stage 5 (§9, fault 3) before he asked.
+2. **A second fault the Stage 5 fix exposed.** The seed also ran
+   `updateMany({ where: { role: 'ADMIN', email: { not: adminEmail } },
+   data: { active: false } })` — every admin other than `PORTAL_ADMIN_EMAIL`
+   was deactivated on every boot. While fault 1 was demoting people to
+   COMMITTEE first, this never matched anyone. Once Stage 5 let the ADMIN
+   role survive, it started matching, and the result was worse than before:
+   the role was kept but the account was switched off, so the person could
+   **not sign in at all**.
+
+The deactivation is now limited to admin accounts with no
+`committeeMemberId` — a stand-alone account such as the default
+`admin@amsma.in`, left behind when `PORTAL_ADMIN_EMAIL` changes. Since
+`/portal/admin/access` can only promote somebody already on the register,
+every admin a person deliberately appointed is left alone.
+
+Deploying the fix also repairs the damage without anyone touching the
+database: the committee loop sets `active: true`, so the boot that carries
+this change restores the locked-out admin.
+
+**The lesson for this codebase: the seed runs on every boot, so it owns
+anything it writes.** Any field an admin can edit in the portal must be in
+the seed's `create` and out of its `update`, or the next deploy silently
+reverses a decision somebody made on purpose. That now applies to the
+committee register (Stage 5) and to admin rights.

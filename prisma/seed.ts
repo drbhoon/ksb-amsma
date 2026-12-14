@@ -63,8 +63,13 @@ async function main() {
 
   const adminEmail = (process.env.PORTAL_ADMIN_EMAIL || 'admin@amsma.in').toLowerCase().trim();
   const adminName = process.env.PORTAL_ADMIN_NAME || 'AMSMA Administrator';
+  // Retire a stand-alone admin account left behind when PORTAL_ADMIN_EMAIL is
+  // changed - the default admin@amsma.in, say. An admin promoted from the
+  // Managing Committee at /portal/admin/access is a deliberate act by a person
+  // and must survive every deploy: committeeMemberId is what tells them apart,
+  // because that page can only promote somebody already on the register.
   await prisma.portalUser.updateMany({
-    where: { role: 'ADMIN', email: { not: adminEmail } },
+    where: { role: 'ADMIN', email: { not: adminEmail }, committeeMemberId: null },
     data: { active: false },
   });
   // If the administrator is also on the Managing Committee - the Vice
